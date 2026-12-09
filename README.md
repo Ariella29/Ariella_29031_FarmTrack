@@ -68,3 +68,126 @@ FarmTrack is a Farming System Database developed using Oracle Database and PL/SQ
 * National Institute of Statistics of Rwanda. (2025). *Agriculture Household Survey 2024* [Data set]. NISR Microdata Catalog. https://microdatabk.statistics.gov.rw/catalog/123
 * Oracle. (2026). *Oracle Database PL/SQL language reference (19c)*. https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/
 * Tummers, J., Kassahun, A., & Tekinerdogan, B. (2019). Obstacles and features of Farm Management Information Systems: A systematic literature review. *Computers and Electronics in Agriculture*, *157*, 189–204. https://doi.org/10.1016/j.compag.2018.12.044
+
+## Phase II – Logical Database Design and Normalization
+
+### 1. Phase Overview
+
+This phase focuses on transforming the Agriculture Household Survey (AHS) 2024 dataset into a structured relational database for FarmTrack.
+
+The objective is to reduce data redundancy, improve data integrity, establish relationships between entities and prepare the database for physical implementation.
+
+### 2. Dataset Analysis
+
+The original dataset was inspected using Python and pandas.
+
+| Dataset characteristic | Result |
+|---|---|
+| Data source | National Institute of Statistics of Rwanda (NISR) |
+| Survey year | 2024 |
+| Total records | 32,616 |
+| Total variables | 331 |
+| Duplicate full records | 0 |
+| Duplicate composite plot keys | 0 |
+| Missing primary key values | 0 |
+| Original format | Stata (.dta) |
+
+The original dataset remains unchanged.
+
+### 3. Entity Identification
+
+Five core entities were identified for the FarmTrack relational database.
+
+| Entity | Description |
+|---|---|
+| HOUSEHOLD | Stores unique agricultural household identifiers. |
+| PLOT | Stores agricultural plot and season information. |
+| CROP | Stores crop classification codes and names. |
+| CROP_PRODUCTION | Stores individual crop-production records. |
+| PLOT_FERTILIZER | Stores selected inorganic fertilizer-use information. |
+
+### 4. Database Normalization
+
+The selected agricultural data was organized through the following normalization stages:
+
+- **Unnormalized Form (UNF):** Identified repeating crop-entry groups in the original dataset.
+- **First Normal Form (1NF):** Converted repeated crop columns into individual crop-entry records.
+- **Second Normal Form (2NF):** Removed partial dependencies by separating plot information from crop-production information.
+- **Third Normal Form (3NF):** Removed transitive dependencies by separating crop names and codes into an independent CROP reference table.
+
+Actual dataset values were used to demonstrate the normalization process, with household identifiers anonymized to protect respondent confidentiality.
+
+### 5. Entity Relationship Diagram (ERD)
+
+The logical ERD illustrates the five core entities, their attributes, primary keys, foreign keys and relationships.
+
+![FarmTrack Logical ERD (3NF)](docs/design/ERD.drawio.png)
+
+#### Entity Relationships
+
+| Parent entity | Child entity | Cardinality |
+|---|---|---|
+| HOUSEHOLD | PLOT | One-to-many |
+| PLOT | CROP_PRODUCTION | One-to-zero-or-many |
+| CROP | CROP_PRODUCTION | One-to-zero-or-many |
+| PLOT | PLOT_FERTILIZER | One-to-zero-or-one (proposed) |
+
+### 6. Database Integrity
+
+The logical database design incorporates:
+
+- Primary key constraints.
+- Foreign key constraints.
+- Composite primary keys.
+- Unique constraints.
+- Entity integrity.
+- Referential integrity.
+- Domain validation rules.
+- Missing-value handling rules.
+
+The combination of HouseholdID, Season and PlotNumber was verified as a suitable composite primary key for the PLOT table.
+
+### 7. Data Quality Assessment
+
+The dataset inspection identified several issues requiring careful handling during data transformation:
+
+- Missing values in conditional survey questions.
+- Repeated crop-production columns.
+- Repeated agricultural input fields.
+- Different numeric and text representations.
+- Duplicate categorical value-label descriptions.
+- Survey-specific response codes.
+
+Appropriate cleaning and transformation rules were documented to preserve the accuracy and integrity of the original agricultural information.
+
+### 8. Phase II Deliverables
+
+| Deliverable | Description |
+|---|---|
+| [Entity Relationship Diagram](docs/design/ERD.drawio.png) | Visual representation of the logical database design. |
+| [Normalization Report](docs/design/normalization.md) | Documentation of UNF, 1NF, 2NF and 3NF. |
+| [Data Dictionary](docs/design/data_dictionary.md) | Definitions of entities, attributes, keys and logical data types. |
+| [Field Mapping](docs/design/field_mapping.md) | Mapping of original survey variables to database attributes. |
+| [Data Quality Report](docs/design/data_quality_report.md) | Dataset inspection findings and validation requirements. |
+| [Normalization Samples](docs/design/normalization_samples.txt) | Supporting normalization examples and documentation. |
+| [Dataset Card](data/dataset_card.md) | Information about the original agricultural dataset. |
+
+### 9. Tools and Technologies Used
+
+- Python
+- Pandas
+- Visual Studio Code
+- Draw.io (Diagrams.net)
+- Markdown
+- Git
+- GitHub
+
+### 10. Phase II Outcome
+
+The core logical database design has been developed and documented. The selected household, plot and crop-production relations have been organized into Third Normal Form (3NF), providing a foundation for physical database implementation.
+
+Additional agricultural variables remain preserved in the original dataset and documented for future extensions.
+
+**Phase II Status:** Core logical design completed and uploaded to GitHub.
+
+**Remaining refinements:** Fertilizer response validation and normalization sample verification.
