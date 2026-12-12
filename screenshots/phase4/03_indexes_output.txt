@@ -1,0 +1,183 @@
+SQL> @database/ddl/03_indexes.sql
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> 
+SQL> WHENEVER SQLERROR EXIT SQL.SQLCODE
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT EXISTING INDEXES BEFORE OPTIMIZATION
+EXISTING INDEXES BEFORE OPTIMIZATION
+SQL> 
+SQL> SELECT index_name, table_name, uniqueness
+  2  FROM user_indexes
+  3  ORDER BY table_name, index_name;
+
+INDEX_NAME                                                                                                                                                                                              
+--------------------------------------------------------------------------------------------------------------------------------                                                                        
+TABLE_NAME                                                                                                                       UNIQUENES                                                              
+-------------------------------------------------------------------------------------------------------------------------------- ---------                                                              
+PK_CROP                                                                                                                                                                                                 
+CROP                                                                                                                             UNIQUE                                                                 
+                                                                                                                                                                                                        
+PK_CROP_PRODUCTION                                                                                                                                                                                      
+CROP_PRODUCTION                                                                                                                  UNIQUE                                                                 
+                                                                                                                                                                                                        
+UQ_CROP_PRODUCTION_ENTRY                                                                                                                                                                                
+CROP_PRODUCTION                                                                                                                  UNIQUE                                                                 
+                                                                                                                                                                                                        
+PK_FERTILIZER_SOURCE                                                                                                                                                                                    
+FERTILIZER_SOURCE                                                                                                                UNIQUE                                                                 
+                                                                                                                                                                                                        
+UQ_FERTILIZER_SOURCE_SOURCENAME                                                                                                                                                                         
+FERTILIZER_SOURCE                                                                                                                UNIQUE                                                                 
+                                                                                                                                                                                                        
+PK_HOUSEHOLD                                                                                                                                                                                            
+HOUSEHOLD                                                                                                                        UNIQUE                                                                 
+                                                                                                                                                                                                        
+PK_PLOT                                                                                                                                                                                                 
+PLOT                                                                                                                             UNIQUE                                                                 
+                                                                                                                                                                                                        
+PK_PLOT_FERTILIZER                                                                                                                                                                                      
+PLOT_FERTILIZER                                                                                                                  UNIQUE                                                                 
+                                                                                                                                                                                                        
+
+8 rows selected.
+
+SQL> 
+SQL> -- Supports crop foreign key and crop-based searches.
+SQL> 
+SQL> CREATE INDEX idx_cp_cropcode
+  2  ON crop_production (CropCode)
+  3  TABLESPACE FARMTRACK_IDX;
+
+Index created.
+
+SQL> 
+SQL> -- Supports fertilizer source foreign key and source searches.
+SQL> 
+SQL> CREATE INDEX idx_pf_mainsource
+  2  ON plot_fertilizer (MainSource)
+  3  TABLESPACE FARMTRACK_IDX;
+
+Index created.
+
+SQL> 
+SQL> -- Supports seasonal crop reporting and filtering.
+SQL> 
+SQL> CREATE INDEX idx_cp_season_crop
+  2  ON crop_production (Season, CropCode)
+  3  TABLESPACE FARMTRACK_IDX;
+
+Index created.
+
+SQL> 
+SQL> -- Supports seasonal plot analysis.
+SQL> 
+SQL> CREATE INDEX idx_plot_season
+  2  ON plot (Season)
+  3  TABLESPACE FARMTRACK_IDX;
+
+Index created.
+
+SQL> 
+SQL> -- Supports case-insensitive crop name searches.
+SQL> 
+SQL> CREATE INDEX idx_crop_upper_name
+  2  ON crop (UPPER(CropName))
+  3  TABLESPACE FARMTRACK_IDX;
+
+Index created.
+
+SQL> 
+SQL> PROMPT FINAL INDEX VALIDATION
+FINAL INDEX VALIDATION
+SQL> 
+SQL> COLUMN INDEX_NAME FORMAT A35
+SQL> COLUMN TABLE_NAME FORMAT A22
+SQL> COLUMN TABLESPACE_NAME FORMAT A20
+SQL> COLUMN UNIQUENESS FORMAT A12
+SQL> 
+SQL> SELECT index_name,
+  2  	    table_name,
+  3  	    uniqueness,
+  4  	    tablespace_name,
+  5  	    status
+  6  FROM user_indexes
+  7  ORDER BY table_name, index_name;
+
+INDEX_NAME                          TABLE_NAME             UNIQUENESS   TABLESPACE_NAME      STATUS                                                                                                     
+----------------------------------- ---------------------- ------------ -------------------- --------                                                                                                   
+IDX_CROP_UPPER_NAME                 CROP                   NONUNIQUE    FARMTRACK_IDX        VALID                                                                                                      
+PK_CROP                             CROP                   UNIQUE       FARMTRACK_IDX        VALID                                                                                                      
+IDX_CP_CROPCODE                     CROP_PRODUCTION        NONUNIQUE    FARMTRACK_IDX        VALID                                                                                                      
+IDX_CP_SEASON_CROP                  CROP_PRODUCTION        NONUNIQUE    FARMTRACK_IDX        VALID                                                                                                      
+PK_CROP_PRODUCTION                  CROP_PRODUCTION        UNIQUE       FARMTRACK_IDX        VALID                                                                                                      
+UQ_CROP_PRODUCTION_ENTRY            CROP_PRODUCTION        UNIQUE       FARMTRACK_IDX        VALID                                                                                                      
+PK_FERTILIZER_SOURCE                FERTILIZER_SOURCE      UNIQUE       FARMTRACK_IDX        VALID                                                                                                      
+UQ_FERTILIZER_SOURCE_SOURCENAME     FERTILIZER_SOURCE      UNIQUE       FARMTRACK_IDX        VALID                                                                                                      
+PK_HOUSEHOLD                        HOUSEHOLD              UNIQUE       FARMTRACK_IDX        VALID                                                                                                      
+IDX_PLOT_SEASON                     PLOT                   NONUNIQUE    FARMTRACK_IDX        VALID                                                                                                      
+PK_PLOT                             PLOT                   UNIQUE       FARMTRACK_IDX        VALID                                                                                                      
+IDX_PF_MAINSOURCE                   PLOT_FERTILIZER        NONUNIQUE    FARMTRACK_IDX        VALID                                                                                                      
+PK_PLOT_FERTILIZER                  PLOT_FERTILIZER        UNIQUE       FARMTRACK_IDX        VALID                                                                                                      
+
+13 rows selected.
+
+SQL> 
+SQL> PROMPT INDEX COLUMN VALIDATION
+INDEX COLUMN VALIDATION
+SQL> 
+SQL> COLUMN COLUMN_NAME FORMAT A30
+SQL> 
+SQL> SELECT index_name,
+  2  	    table_name,
+  3  	    column_name,
+  4  	    column_position
+  5  FROM user_ind_columns
+  6  ORDER BY table_name, index_name, column_position;
+
+INDEX_NAME                          TABLE_NAME             COLUMN_NAME                    COLUMN_POSITION                                                                                               
+----------------------------------- ---------------------- ------------------------------ ---------------                                                                                               
+IDX_CROP_UPPER_NAME                 CROP                   SYS_NC00003$                                 1                                                                                               
+PK_CROP                             CROP                   CROPCODE                                     1                                                                                               
+IDX_CP_CROPCODE                     CROP_PRODUCTION        CROPCODE                                     1                                                                                               
+IDX_CP_SEASON_CROP                  CROP_PRODUCTION        SEASON                                       1                                                                                               
+IDX_CP_SEASON_CROP                  CROP_PRODUCTION        CROPCODE                                     2                                                                                               
+PK_CROP_PRODUCTION                  CROP_PRODUCTION        PRODUCTIONID                                 1                                                                                               
+UQ_CROP_PRODUCTION_ENTRY            CROP_PRODUCTION        HOUSEHOLDID                                  1                                                                                               
+UQ_CROP_PRODUCTION_ENTRY            CROP_PRODUCTION        SEASON                                       2                                                                                               
+UQ_CROP_PRODUCTION_ENTRY            CROP_PRODUCTION        PLOTNUMBER                                   3                                                                                               
+UQ_CROP_PRODUCTION_ENTRY            CROP_PRODUCTION        CROPENTRYNUMBER                              4                                                                                               
+PK_FERTILIZER_SOURCE                FERTILIZER_SOURCE      SOURCECODE                                   1                                                                                               
+UQ_FERTILIZER_SOURCE_SOURCENAME     FERTILIZER_SOURCE      SOURCENAME                                   1                                                                                               
+PK_HOUSEHOLD                        HOUSEHOLD              HOUSEHOLDID                                  1                                                                                               
+IDX_PLOT_SEASON                     PLOT                   SEASON                                       1                                                                                               
+PK_PLOT                             PLOT                   HOUSEHOLDID                                  1                                                                                               
+PK_PLOT                             PLOT                   SEASON                                       2                                                                                               
+PK_PLOT                             PLOT                   PLOTNUMBER                                   3                                                                                               
+IDX_PF_MAINSOURCE                   PLOT_FERTILIZER        MAINSOURCE                                   1                                                                                               
+PK_PLOT_FERTILIZER                  PLOT_FERTILIZER        HOUSEHOLDID                                  1                                                                                               
+PK_PLOT_FERTILIZER                  PLOT_FERTILIZER        SEASON                                       2                                                                                               
+PK_PLOT_FERTILIZER                  PLOT_FERTILIZER        PLOTNUMBER                                   3                                                                                               
+
+21 rows selected.
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT INDEX CREATION COMPLETED
+INDEX CREATION COMPLETED
+SQL> 
+SQL> SET ECHO OFF
+SQL> SPOOL OFF

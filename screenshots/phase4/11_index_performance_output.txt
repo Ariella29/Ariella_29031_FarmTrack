@@ -1,0 +1,153 @@
+SQL> @database/tests/11_index_performance.sql
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT GATHER OPTIMIZER STATISTICS
+GATHER OPTIMIZER STATISTICS
+SQL> 
+SQL> BEGIN
+  2  	 DBMS_STATS.GATHER_TABLE_STATS(
+  3  	     ownname => USER,
+  4  	     tabname => 'CROP_PRODUCTION',
+  5  	     cascade => TRUE
+  6  	 );
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> PROMPT TEST 1 - FULL TABLE SCAN WITHOUT INDEX ACCESS
+TEST 1 - FULL TABLE SCAN WITHOUT INDEX ACCESS
+SQL> 
+SQL> EXPLAIN PLAN SET STATEMENT_ID = 'FT_FULL'
+  2  FOR
+  3  SELECT /*+ FULL(cp) */
+  4  	    cp.ProductionID,
+  5  	    cp.CropCode,
+  6  	    cp.TotalHarvestQuantity
+  7  FROM crop_production cp
+  8  WHERE cp.CropCode = 104;
+
+Explained.
+
+SQL> 
+SQL> SELECT plan_table_output
+  2  FROM TABLE(
+  3  	 DBMS_XPLAN.DISPLAY(
+  4  	     'PLAN_TABLE',
+  5  	     'FT_FULL',
+  6  	     'TYPICAL'
+  7  	 )
+  8  );
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1114938790                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------                                                                                                                   
+| Id  | Operation         | Name            | Rows  | Bytes | Cost (%CPU)| Time     |                                                                                                                   
+-------------------------------------------------------------------------------------                                                                                                                   
+|   0 | SELECT STATEMENT  |                 |   355 |  4260 |   172   (2)| 00:00:01 |                                                                                                                   
+|*  1 |  TABLE ACCESS FULL| CROP_PRODUCTION |   355 |  4260 |   172   (2)| 00:00:01 |                                                                                                                   
+-------------------------------------------------------------------------------------                                                                                                                   
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("CP"."CROPCODE"=104)                                                                                                                                                                      
+
+13 rows selected.
+
+SQL> 
+SQL> PROMPT TEST 2 - INDEX RANGE SCAN
+TEST 2 - INDEX RANGE SCAN
+SQL> 
+SQL> EXPLAIN PLAN SET STATEMENT_ID = 'FT_INDEX'
+  2  FOR
+  3  SELECT /*+ INDEX(cp IDX_CP_CROPCODE) */
+  4  	    cp.ProductionID,
+  5  	    cp.CropCode,
+  6  	    cp.TotalHarvestQuantity
+  7  FROM crop_production cp
+  8  WHERE cp.CropCode = 104;
+
+Explained.
+
+SQL> 
+SQL> SELECT plan_table_output
+  2  FROM TABLE(
+  3  	 DBMS_XPLAN.DISPLAY(
+  4  	     'PLAN_TABLE',
+  5  	     'FT_INDEX',
+  6  	     'TYPICAL'
+  7  	 )
+  8  );
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2340849080                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------------------------                                                                                                 
+| Id  | Operation                           | Name            | Rows  | Bytes | Cost (%CPU)| Time     |                                                                                                 
+-------------------------------------------------------------------------------------------------------                                                                                                 
+|   0 | SELECT STATEMENT                    |                 |   355 |  4260 |    41   (0)| 00:00:01 |                                                                                                 
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| CROP_PRODUCTION |   355 |  4260 |    41   (0)| 00:00:01 |                                                                                                 
+|*  2 |   INDEX RANGE SCAN                  | IDX_CP_CROPCODE |   355 |       |     2   (0)| 00:00:01 |                                                                                                 
+-------------------------------------------------------------------------------------------------------                                                                                                 
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   2 - access("CP"."CROPCODE"=104)                                                                                                                                                                      
+
+14 rows selected.
+
+SQL> 
+SQL> PROMPT TEST 3 - MATCHING CROP RECORDS
+TEST 3 - MATCHING CROP RECORDS
+SQL> 
+SQL> SELECT COUNT(1) AS WheatRecords
+  2  FROM crop_production
+  3  WHERE CropCode = 104;
+
+WHEATRECORDS                                                                                                                                                                                            
+------------                                                                                                                                                                                            
+         355                                                                                                                                                                                            
+
+SQL> 
+SQL> PROMPT TEST 4 - INDEX STATUS
+TEST 4 - INDEX STATUS
+SQL> 
+SQL> SELECT index_name,
+  2  	    index_type,
+  3  	    tablespace_name,
+  4  	    status
+  5  FROM user_indexes
+  6  WHERE index_name = 'IDX_CP_CROPCODE';
+
+INDEX_NAME                          INDEX_TYPE                  TABLESPACE_NAME           STATUS                                                                                                        
+----------------------------------- --------------------------- ------------------------- ----------                                                                                                    
+IDX_CP_CROPCODE                     NORMAL                      FARMTRACK_IDX             VALID                                                                                                         
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT INDEX PERFORMANCE COMPARISON COMPLETED
+INDEX PERFORMANCE COMPARISON COMPLETED
+SQL> 
+SQL> SET ECHO OFF
+SQL> SPOOL OFF

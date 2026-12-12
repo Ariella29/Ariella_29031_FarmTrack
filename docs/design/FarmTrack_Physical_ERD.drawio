@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="FarmTrack Physical ERD">
+    <mxGraphModel page="1" pageWidth="1600" pageHeight="1100" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;FarmTrack — Oracle Physical ERD&lt;/b&gt;" style="text;html=1;fontSize=22;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="10" width="1400" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="HOUSEHOLD" value="&lt;div style=&quot;background:#dcece5;padding:8px;font-size:16px&quot;&gt;&lt;b&gt;HOUSEHOLD&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;padding:8px;line-height:1.8&quot;&gt;PK HouseholdID : VARCHAR2(20 CHAR) NN&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;fillColor=#ffffff;strokeColor=#38664f;fontColor=#172c24;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="340" height="79" as="geometry" />
+        </mxCell>
+        <mxCell id="PLOT" value="&lt;div style=&quot;background:#dcece5;padding:8px;font-size:16px&quot;&gt;&lt;b&gt;PLOT&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;padding:8px;line-height:1.8&quot;&gt;PK, FK HouseholdID : VARCHAR2(20 CHAR) NN&lt;br&gt;PK Season : NUMBER(1) NN CK 1–3&lt;br&gt;PK PlotNumber : NUMBER(5) NN CK &gt; 0&lt;br&gt;PlotArea : NUMBER NN CK &gt;= 0&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;fillColor=#ffffff;strokeColor=#38664f;fontColor=#172c24;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="480" y="110" width="430" height="151" as="geometry" />
+        </mxCell>
+        <mxCell id="CROP" value="&lt;div style=&quot;background:#dcece5;padding:8px;font-size:16px&quot;&gt;&lt;b&gt;CROP&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;padding:8px;line-height:1.8&quot;&gt;PK CropCode : NUMBER(3) NN&lt;br&gt;CropName : VARCHAR2(100 CHAR) NN&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;fillColor=#ffffff;strokeColor=#38664f;fontColor=#172c24;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="340" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="CROP_PRODUCTION" value="&lt;div style=&quot;background:#dcece5;padding:8px;font-size:16px&quot;&gt;&lt;b&gt;CROP_PRODUCTION&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;padding:8px;line-height:1.8&quot;&gt;PK ProductionID : NUMBER(12) NN IDENTITY&lt;br&gt;FK, UQ HouseholdID : VARCHAR2(20 CHAR) NN&lt;br&gt;FK, UQ Season : NUMBER(1) NN&lt;br&gt;FK, UQ PlotNumber : NUMBER(5) NN&lt;br&gt;UQ CropEntryNumber : NUMBER(1) NN CK 1–7&lt;br&gt;FK CropCode : NUMBER(3) NN&lt;br&gt;SowingPeriodCode : NUMBER(2) NULL CK 1–26&lt;br&gt;TotalHarvestQuantity : NUMBER NULL CK &gt;= 0&lt;br&gt;CreatedAt : TIMESTAMP NN DEFAULT SYSTIMESTAMP&lt;br&gt;UQ = (HouseholdID, Season, PlotNumber, CropEntryNumber)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;fillColor=#ffffff;strokeColor=#38664f;fontColor=#172c24;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="480" y="430" width="480" height="295" as="geometry" />
+        </mxCell>
+        <mxCell id="PLOT_FERTILIZER" value="&lt;div style=&quot;background:#dcece5;padding:8px;font-size:16px&quot;&gt;&lt;b&gt;PLOT_FERTILIZER&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;padding:8px;line-height:1.8&quot;&gt;PK, FK HouseholdID : VARCHAR2(20 CHAR) NN&lt;br&gt;PK, FK Season : NUMBER(1) NN&lt;br&gt;PK, FK PlotNumber : NUMBER(5) NN&lt;br&gt;Used : NUMBER(1) NN CK 1–2&lt;br&gt;FK MainSource : NUMBER(1) NULL&lt;br&gt;OtherSource : VARCHAR2(100 CHAR) NULL&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;fillColor=#ffffff;strokeColor=#38664f;fontColor=#172c24;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="110" width="460" height="199" as="geometry" />
+        </mxCell>
+        <mxCell id="FERTILIZER_SOURCE" value="&lt;div style=&quot;background:#dcece5;padding:8px;font-size:16px&quot;&gt;&lt;b&gt;FERTILIZER_SOURCE&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;padding:8px;line-height:1.8&quot;&gt;PK SourceCode : NUMBER(1) NN CK 1–6&lt;br&gt;UQ SourceName : VARCHAR2(100 CHAR) NN&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;fillColor=#ffffff;strokeColor=#38664f;fontColor=#172c24;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="520" width="460" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="NO ACTION" edge="1" parent="1" source="HOUSEHOLD" target="PLOT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#344b42;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.3;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="CASCADE" edge="1" parent="1" source="PLOT" target="CROP_PRODUCTION" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#344b42;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="NO ACTION" edge="1" parent="1" source="CROP" target="CROP_PRODUCTION" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#344b42;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="CASCADE" edge="1" parent="1" source="PLOT" target="PLOT_FERTILIZER" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#344b42;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="SET NULL" edge="1" parent="1" source="FERTILIZER_SOURCE" target="PLOT_FERTILIZER" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#344b42;strokeWidth=1.5;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend:&lt;/b&gt; PK = Primary key | FK = Foreign key | UQ = Unique | NN = NOT NULL | CK = CHECK&lt;br&gt;Composite plot key: (HouseholdID, Season, PlotNumber). Composite FKs reference this key as a unit.&lt;br&gt;NO ACTION = Oracle default (no ON DELETE clause). Optional fertilizer source permits ON DELETE SET NULL.&lt;br&gt;Cardinalities show permitted database relationships, not minimum observed survey counts." style="text;html=1;align=left;verticalAlign=top;fontSize=14;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="830" width="1490" height="100" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

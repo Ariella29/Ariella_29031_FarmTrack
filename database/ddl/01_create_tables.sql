@@ -1,0 +1,76 @@
+
+-- Student: IRIZA NTAGANDA Ariella
+-- Student ID: 29031
+-- Group: B
+-- Project: FarmTrack - Farming System Database
+
+SET ECHO ON
+SET LINESIZE 180
+SET PAGESIZE 100
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+
+SHOW USER
+SHOW CON_NAME
+
+CREATE TABLE HOUSEHOLD (
+    HouseholdID VARCHAR2(20 CHAR)
+)
+TABLESPACE FARMTRACK_DATA;
+
+CREATE TABLE CROP (
+    CropCode NUMBER(3),
+    CropName VARCHAR2(100 CHAR)
+)
+TABLESPACE FARMTRACK_DATA;
+
+CREATE TABLE FERTILIZER_SOURCE (
+    SourceCode NUMBER(1),
+    SourceName VARCHAR2(100 CHAR)
+)
+TABLESPACE FARMTRACK_DATA;
+
+CREATE TABLE PLOT (
+    HouseholdID VARCHAR2(20 CHAR),
+    Season NUMBER(1),
+    PlotNumber NUMBER(5),
+    PlotArea NUMBER
+)
+TABLESPACE FARMTRACK_DATA;
+
+CREATE TABLE CROP_PRODUCTION (
+    ProductionID NUMBER(12)
+        GENERATED ALWAYS AS IDENTITY,
+    HouseholdID VARCHAR2(20 CHAR),
+    Season NUMBER(1),
+    PlotNumber NUMBER(5),
+    CropEntryNumber NUMBER(1),
+    CropCode NUMBER(3),
+    SowingPeriodCode NUMBER(2),
+    TotalHarvestQuantity NUMBER,
+    CreatedAt TIMESTAMP DEFAULT SYSTIMESTAMP
+)
+TABLESPACE FARMTRACK_DATA;
+
+CREATE TABLE PLOT_FERTILIZER (
+    HouseholdID VARCHAR2(20 CHAR),
+    Season NUMBER(1),
+    PlotNumber NUMBER(5),
+    Used NUMBER(1),
+    MainSource NUMBER(1),
+    OtherSource VARCHAR2(100 CHAR)
+)
+TABLESPACE FARMTRACK_DATA;
+
+COLUMN table_name FORMAT A25
+COLUMN tablespace_name FORMAT A25
+
+SELECT table_name, tablespace_name
+FROM user_tables
+ORDER BY table_name;
+
+SELECT COUNT(*) AS total_tables
+FROM user_tables;
+
+SHOW CON_NAME
+
+SET ECHO OFF

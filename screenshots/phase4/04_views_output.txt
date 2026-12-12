@@ -1,0 +1,149 @@
+SQL> @"C:\Users\USER\Documents\PL & SQL Project\PHASE 4\database\ddl\04_views.sql"
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> 
+SQL> WHENEVER SQLERROR EXIT SQL.SQLCODE
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT VIEW 1 - CROP PRODUCTION REPORT
+VIEW 1 - CROP PRODUCTION REPORT
+SQL> 
+SQL> CREATE OR REPLACE VIEW vw_crop_production_report AS
+  2  SELECT cp.ProductionID,
+  3  	    cp.HouseholdID,
+  4  	    cp.Season,
+  5  	    cp.PlotNumber,
+  6  	    p.PlotArea,
+  7  	    cp.CropEntryNumber,
+  8  	    c.CropCode,
+  9  	    c.CropName,
+ 10  	    cp.SowingPeriodCode,
+ 11  	    cp.TotalHarvestQuantity,
+ 12  	    cp.CreatedAt
+ 13  FROM crop_production cp
+ 14  JOIN crop c ON cp.CropCode = c.CropCode
+ 15  JOIN plot p ON cp.HouseholdID = p.HouseholdID
+ 16  AND cp.Season = p.Season
+ 17  AND cp.PlotNumber = p.PlotNumber;
+
+View created.
+
+SQL> 
+SQL> PROMPT VIEW 2 - CROP SEASON SUMMARY
+VIEW 2 - CROP SEASON SUMMARY
+SQL> 
+SQL> CREATE OR REPLACE VIEW vw_crop_season_summary AS
+  2  SELECT cp.Season,
+  3  	    c.CropCode,
+  4  	    c.CropName,
+  5  	    COUNT(1) AS ProductionRecords,
+  6  	    COUNT(DISTINCT cp.HouseholdID) AS HouseholdCount
+  7  FROM crop_production cp
+  8  JOIN crop c ON cp.CropCode = c.CropCode
+  9  GROUP BY cp.Season, c.CropCode, c.CropName;
+
+View created.
+
+SQL> 
+SQL> PROMPT VIEW 3 - PROTECTED FERTILIZER REPORT
+VIEW 3 - PROTECTED FERTILIZER REPORT
+SQL> 
+SQL> CREATE OR REPLACE VIEW vw_fertilizer_report AS
+  2  SELECT pf.HouseholdID,
+  3  	    pf.Season,
+  4  	    pf.PlotNumber,
+  5  	    p.PlotArea,
+  6  	    CASE pf.Used
+  7  		WHEN 1 THEN 'Yes'
+  8  		WHEN 2 THEN 'No'
+  9  	    END AS FertilizerUsed,
+ 10  	    fs.SourceName,
+ 11  	    pf.OtherSource
+ 12  FROM plot_fertilizer pf
+ 13  JOIN plot p ON pf.HouseholdID = p.HouseholdID
+ 14  AND pf.Season = p.Season
+ 15  AND pf.PlotNumber = p.PlotNumber
+ 16  LEFT JOIN fertilizer_source fs
+ 17  ON pf.MainSource = fs.SourceCode
+ 18  WITH READ ONLY;
+
+View created.
+
+SQL> 
+SQL> PROMPT FINAL VIEW VALIDATION
+FINAL VIEW VALIDATION
+SQL> 
+SQL> COLUMN OBJECT_NAME FORMAT A35
+SQL> COLUMN OBJECT_TYPE FORMAT A15
+SQL> COLUMN STATUS FORMAT A10
+SQL> 
+SQL> SELECT object_name, object_type, status
+  2  FROM user_objects
+  3  WHERE object_type = 'VIEW'
+  4  ORDER BY object_name;
+
+OBJECT_NAME                         OBJECT_TYPE     STATUS                                                                                                                                              
+----------------------------------- --------------- ----------                                                                                                                                          
+VW_CROP_PRODUCTION_REPORT           VIEW            VALID                                                                                                                                               
+VW_CROP_SEASON_SUMMARY              VIEW            VALID                                                                                                                                               
+VW_FERTILIZER_REPORT                VIEW            VALID                                                                                                                                               
+
+SQL> 
+SQL> COLUMN VIEW_NAME FORMAT A35
+SQL> 
+SQL> SELECT view_name, read_only
+  2  FROM user_views
+  3  ORDER BY view_name;
+
+VIEW_NAME                           R                                                                                                                                                                   
+----------------------------------- -                                                                                                                                                                   
+VW_CROP_PRODUCTION_REPORT           N                                                                                                                                                                   
+VW_CROP_SEASON_SUMMARY              N                                                                                                                                                                   
+VW_FERTILIZER_REPORT                Y                                                                                                                                                                   
+
+SQL> 
+SQL> PROMPT TEST VIEW 1
+TEST VIEW 1
+SQL> 
+SQL> SELECT * FROM vw_crop_production_report
+  2  FETCH FIRST 10 ROWS ONLY;
+
+no rows selected
+
+SQL> 
+SQL> PROMPT TEST VIEW 2
+TEST VIEW 2
+SQL> 
+SQL> SELECT * FROM vw_crop_season_summary
+  2  FETCH FIRST 10 ROWS ONLY;
+
+no rows selected
+
+SQL> 
+SQL> PROMPT TEST VIEW 3
+TEST VIEW 3
+SQL> 
+SQL> SELECT * FROM vw_fertilizer_report
+  2  FETCH FIRST 10 ROWS ONLY;
+
+no rows selected
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT VIEW CREATION COMPLETED
+VIEW CREATION COMPLETED
+SQL> 
+SQL> SET ECHO OFF
+SQL> SPOOL OFF

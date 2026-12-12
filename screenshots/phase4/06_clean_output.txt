@@ -1,0 +1,269 @@
+SQL> @database/dml/06_clean.sql
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> ALTER SESSION SET NLS_NUMERIC_CHARACTERS = '.,';
+
+Session altered.
+
+SQL> 
+SQL> PROMPT RAW STAGING RECORD COUNT
+RAW STAGING RECORD COUNT
+SQL> 
+SQL> SELECT COUNT(1) AS raw_records
+  2  FROM stg_farmtrack_raw;
+
+RAW_RECORDS                                                                                                                                                                                             
+-----------                                                                                                                                                                                             
+      32616                                                                                                                                                                                             
+
+SQL> 
+SQL> PROMPT STEP 1 - IDENTIFY WHITESPACE
+STEP 1 - IDENTIFY WHITESPACE
+SQL> 
+SQL> SELECT COUNT(1) AS household_whitespace
+  2  FROM stg_farmtrack_raw
+  3  WHERE hhid <> TRIM(hhid);
+
+HOUSEHOLD_WHITESPACE                                                                                                                                                                                    
+--------------------                                                                                                                                                                                    
+                   0                                                                                                                                                                                    
+
+SQL> 
+SQL> SELECT COUNT(1) AS other_source_whitespace
+  2  FROM stg_farmtrack_raw
+  3  WHERE s4_q5_o <> TRIM(s4_q5_o)
+  4  OR (s4_q5_o IS NOT NULL AND TRIM(s4_q5_o) IS NULL);
+
+OTHER_SOURCE_WHITESPACE                                                                                                                                                                                 
+-----------------------                                                                                                                                                                                 
+                      0                                                                                                                                                                                 
+
+SQL> 
+SQL> PROMPT STEP 2 - CREATE CLEAN PLOT DATA
+STEP 2 - CREATE CLEAN PLOT DATA
+SQL> 
+SQL> CREATE TABLE stg_plot_clean
+  2  TABLESPACE FARMTRACK_DATA AS
+  3  SELECT DISTINCT
+  4  	 TRIM(hhid) AS HouseholdID,
+  5  	 TO_NUMBER(TRIM(Season)) AS Season,
+  6  	 TO_NUMBER(TRIM(s2q1)) AS PlotNumber,
+  7  	 TO_NUMBER(TRIM(s2q2)) AS PlotArea,
+  8  	 TO_NUMBER(TRIM(s3_q3)) AS CropCount,
+  9  	 TO_NUMBER(TRIM(s4_q4)) AS Used,
+ 10  	 TO_NUMBER(TRIM(s4_q5)) AS MainSource,
+ 11  	 TRIM(s4_q5_o) AS OtherSource
+ 12  FROM stg_farmtrack_raw;
+
+Table created.
+
+SQL> 
+SQL> PROMPT STEP 3 - CLEAN PLOT COUNTS
+STEP 3 - CLEAN PLOT COUNTS
+SQL> 
+SQL> SELECT COUNT(1) AS clean_plot_records
+  2  FROM stg_plot_clean;
+
+CLEAN_PLOT_RECORDS                                                                                                                                                                                      
+------------------                                                                                                                                                                                      
+             32616                                                                                                                                                                                      
+
+SQL> 
+SQL> SELECT COUNT(DISTINCT HouseholdID) AS unique_households
+  2  FROM stg_plot_clean;
+
+UNIQUE_HOUSEHOLDS                                                                                                                                                                                       
+-----------------                                                                                                                                                                                       
+             3717                                                                                                                                                                                       
+
+SQL> 
+SQL> SELECT COUNT(1) AS duplicate_plot_keys
+  2  FROM (
+  3  	 SELECT HouseholdID, Season, PlotNumber
+  4  	 FROM stg_plot_clean
+  5  	 GROUP BY HouseholdID, Season, PlotNumber
+  6  	 HAVING COUNT(1) > 1
+  7  );
+
+DUPLICATE_PLOT_KEYS                                                                                                                                                                                     
+-------------------                                                                                                                                                                                     
+                  0                                                                                                                                                                                     
+
+SQL> 
+SQL> PROMPT STEP 4 - VALIDATE PLOT VALUES
+STEP 4 - VALIDATE PLOT VALUES
+SQL> 
+SQL> SELECT COUNT(1) AS invalid_plots
+  2  FROM stg_plot_clean
+  3  WHERE HouseholdID IS NULL
+  4  OR LENGTH(HouseholdID) > 20
+  5  OR Season IS NULL
+  6  OR Season NOT IN (1,2,3)
+  7  OR PlotNumber IS NULL
+  8  OR PlotNumber <= 0
+  9  OR PlotNumber > 99999
+ 10  OR PlotNumber <> TRUNC(PlotNumber)
+ 11  OR PlotArea IS NULL
+ 12  OR PlotArea < 0;
+
+INVALID_PLOTS                                                                                                                                                                                           
+-------------                                                                                                                                                                                           
+            0                                                                                                                                                                                           
+
+SQL> 
+SQL> PROMPT STEP 5 - VALIDATE FERTILIZER VALUES
+STEP 5 - VALIDATE FERTILIZER VALUES
+SQL> 
+SQL> SELECT COUNT(1) AS invalid_fertilizer
+  2  FROM stg_plot_clean
+  3  WHERE Used IS NULL
+  4  OR Used NOT IN (1,2)
+  5  OR MainSource NOT IN (1,2,3,4,5,6)
+  6  OR (Used = 1 AND MainSource IS NULL)
+  7  OR (Used = 2 AND MainSource IS NOT NULL)
+  8  OR LENGTH(OtherSource) > 100;
+
+INVALID_FERTILIZER                                                                                                                                                                                      
+------------------                                                                                                                                                                                      
+                 0                                                                                                                                                                                      
+
+SQL> 
+SQL> PROMPT STEP 6 - NORMALIZE CROP ENTRIES
+STEP 6 - NORMALIZE CROP ENTRIES
+SQL> 
+SQL> CREATE TABLE stg_crop_clean
+  2  TABLESPACE FARMTRACK_DATA AS
+  3  SELECT
+  4  	 TRIM(hhid) AS HouseholdID,
+  5  	 TO_NUMBER(TRIM(Season)) AS Season,
+  6  	 TO_NUMBER(TRIM(s2q1)) AS PlotNumber,
+  7  	 TO_NUMBER(entry_no) AS CropEntryNumber,
+  8  	 TO_NUMBER(TRIM(crop_code)) AS CropCode,
+  9  	 TO_NUMBER(TRIM(sowing_code)) AS SowingPeriodCode,
+ 10  	 TO_NUMBER(TRIM(harvest_qty)) AS TotalHarvestQuantity,
+ 11  	 TO_NUMBER(TRIM(harvest_unit)) AS HarvestUnit
+ 12  FROM stg_farmtrack_raw
+ 13  UNPIVOT INCLUDE NULLS (
+ 14  	 (crop_code, sowing_code, harvest_qty, harvest_unit)
+ 15  	 FOR entry_no IN (
+ 16  	     (s3_q4_1,s3_q7_1,s3_q20_1,s3_q17_1) AS '1',
+ 17  	     (s3_q4_2,s3_q7_2,s3_q20_2,s3_q17_2) AS '2',
+ 18  	     (s3_q4_3,s3_q7_3,s3_q20_3,s3_q17_3) AS '3',
+ 19  	     (s3_q4_4,s3_q7_4,s3_q20_4,s3_q17_4) AS '4',
+ 20  	     (s3_q4_5,s3_q7_5,s3_q20_5,s3_q17_5) AS '5',
+ 21  	     (s3_q4_6,s3_q7_6,s3_q20_6,s3_q17_6) AS '6',
+ 22  	     (s3_q4_7,s3_q7_7,s3_q20_7,s3_q17_7) AS '7'
+ 23  	 )
+ 24  )
+ 25  WHERE TRIM(crop_code) IS NOT NULL;
+
+Table created.
+
+SQL> 
+SQL> PROMPT STEP 7 - VALIDATE CROP RECORDS
+STEP 7 - VALIDATE CROP RECORDS
+SQL> 
+SQL> SELECT COUNT(1) AS clean_crop_records
+  2  FROM stg_crop_clean;
+
+CLEAN_CROP_RECORDS                                                                                                                                                                                      
+------------------                                                                                                                                                                                      
+             74549                                                                                                                                                                                      
+
+SQL> 
+SQL> SELECT COUNT(DISTINCT CropCode) AS unique_crop_codes
+  2  FROM stg_crop_clean;
+
+UNIQUE_CROP_CODES                                                                                                                                                                                       
+-----------------                                                                                                                                                                                       
+               75                                                                                                                                                                                       
+
+SQL> 
+SQL> SELECT COUNT(1) AS invalid_crop_records
+  2  FROM stg_crop_clean
+  3  WHERE CropCode NOT BETWEEN 1 AND 999
+  4  OR CropCode <> TRUNC(CropCode)
+  5  OR SowingPeriodCode NOT BETWEEN 1 AND 26
+  6  OR SowingPeriodCode <> TRUNC(SowingPeriodCode)
+  7  OR TotalHarvestQuantity < 0;
+
+INVALID_CROP_RECORDS                                                                                                                                                                                    
+--------------------                                                                                                                                                                                    
+                   0                                                                                                                                                                                    
+
+SQL> 
+SQL> PROMPT STEP 8 - HARVEST UNIT DISTRIBUTION
+STEP 8 - HARVEST UNIT DISTRIBUTION
+SQL> 
+SQL> SELECT HarvestUnit, COUNT(1) AS records
+  2  FROM stg_crop_clean
+  3  GROUP BY HarvestUnit
+  4  ORDER BY HarvestUnit;
+
+HARVESTUNIT    RECORDS                                                                                                                                                                                  
+----------- ----------                                                                                                                                                                                  
+          1      56435                                                                                                                                                                                  
+          2         46                                                                                                                                                                                  
+          3         25                                                                                                                                                                                  
+          4        311                                                                                                                                                                                  
+          5       3164                                                                                                                                                                                  
+          6         10                                                                                                                                                                                  
+                 14558                                                                                                                                                                                  
+
+7 rows selected.
+
+SQL> 
+SQL> PROMPT STEP 9 - CROP COUNT RECONCILIATION
+STEP 9 - CROP COUNT RECONCILIATION
+SQL> 
+SQL> SELECT SUM(CropCount) AS declared_crop_entries
+  2  FROM stg_plot_clean;
+
+DECLARED_CROP_ENTRIES                                                                                                                                                                                   
+---------------------                                                                                                                                                                                   
+                74549                                                                                                                                                                                   
+
+SQL> 
+SQL> SELECT COUNT(1) AS extracted_crop_entries
+  2  FROM stg_crop_clean;
+
+EXTRACTED_CROP_ENTRIES                                                                                                                                                                                  
+----------------------                                                                                                                                                                                  
+                 74549                                                                                                                                                                                  
+
+SQL> 
+SQL> PROMPT STEP 10 - FERTILIZER DISTRIBUTION
+STEP 10 - FERTILIZER DISTRIBUTION
+SQL> 
+SQL> SELECT Used, COUNT(1) AS records
+  2  FROM stg_plot_clean
+  3  GROUP BY Used
+  4  ORDER BY Used;
+
+      USED    RECORDS                                                                                                                                                                                   
+---------- ----------                                                                                                                                                                                   
+         1       9410                                                                                                                                                                                   
+         2      23206                                                                                                                                                                                   
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT DATA CLEANING AND PROFILING COMPLETED
+DATA CLEANING AND PROFILING COMPLETED
+SQL> 
+SQL> SET ECHO OFF
+SQL> SPOOL OFF

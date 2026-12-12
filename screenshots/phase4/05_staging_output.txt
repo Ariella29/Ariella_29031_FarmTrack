@@ -1,0 +1,101 @@
+SQL> @database/dml/05_staging_load.sql
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> WHENEVER SQLERROR EXIT SQL.SQLCODE
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE TABLE stg_farmtrack_raw (
+  2  	 hhid VARCHAR2(4000),
+  3  	 Season VARCHAR2(4000),
+  4  	 s2q1 VARCHAR2(4000),
+  5  	 s2q2 VARCHAR2(4000),
+  6  	 s3_q3 VARCHAR2(4000),
+  7  	 s4_q4 VARCHAR2(4000),
+  8  	 s4_q5 VARCHAR2(4000),
+  9  	 s4_q5_o VARCHAR2(4000),
+ 10  	 s3_q4_1 VARCHAR2(4000),
+ 11  	 s3_q7_1 VARCHAR2(4000),
+ 12  	 s3_q20_1 VARCHAR2(4000),
+ 13  	 s3_q17_1 VARCHAR2(4000),
+ 14  	 s3_q4_2 VARCHAR2(4000),
+ 15  	 s3_q7_2 VARCHAR2(4000),
+ 16  	 s3_q20_2 VARCHAR2(4000),
+ 17  	 s3_q17_2 VARCHAR2(4000),
+ 18  	 s3_q4_3 VARCHAR2(4000),
+ 19  	 s3_q7_3 VARCHAR2(4000),
+ 20  	 s3_q20_3 VARCHAR2(4000),
+ 21  	 s3_q17_3 VARCHAR2(4000),
+ 22  	 s3_q4_4 VARCHAR2(4000),
+ 23  	 s3_q7_4 VARCHAR2(4000),
+ 24  	 s3_q20_4 VARCHAR2(4000),
+ 25  	 s3_q17_4 VARCHAR2(4000),
+ 26  	 s3_q4_5 VARCHAR2(4000),
+ 27  	 s3_q7_5 VARCHAR2(4000),
+ 28  	 s3_q20_5 VARCHAR2(4000),
+ 29  	 s3_q17_5 VARCHAR2(4000),
+ 30  	 s3_q4_6 VARCHAR2(4000),
+ 31  	 s3_q7_6 VARCHAR2(4000),
+ 32  	 s3_q20_6 VARCHAR2(4000),
+ 33  	 s3_q17_6 VARCHAR2(4000),
+ 34  	 s3_q4_7 VARCHAR2(4000),
+ 35  	 s3_q7_7 VARCHAR2(4000),
+ 36  	 s3_q20_7 VARCHAR2(4000),
+ 37  	 s3_q17_7 VARCHAR2(4000)
+ 38  ) TABLESPACE FARMTRACK_DATA;
+
+Table created.
+
+SQL> 
+SQL> DESC stg_farmtrack_raw
+ Name                                                                                                              Null?    Type
+ ----------------------------------------------------------------------------------------------------------------- -------- ----------------------------------------------------------------------------
+ HHID                                                                                                                       VARCHAR2(4000)
+ SEASON                                                                                                                     VARCHAR2(4000)
+ S2Q1                                                                                                                       VARCHAR2(4000)
+ S2Q2                                                                                                                       VARCHAR2(4000)
+ S3_Q3                                                                                                                      VARCHAR2(4000)
+ S4_Q4                                                                                                                      VARCHAR2(4000)
+ S4_Q5                                                                                                                      VARCHAR2(4000)
+ S4_Q5_O                                                                                                                    VARCHAR2(4000)
+ S3_Q4_1                                                                                                                    VARCHAR2(4000)
+ S3_Q7_1                                                                                                                    VARCHAR2(4000)
+ S3_Q20_1                                                                                                                   VARCHAR2(4000)
+ S3_Q17_1                                                                                                                   VARCHAR2(4000)
+ S3_Q4_2                                                                                                                    VARCHAR2(4000)
+ S3_Q7_2                                                                                                                    VARCHAR2(4000)
+ S3_Q20_2                                                                                                                   VARCHAR2(4000)
+ S3_Q17_2                                                                                                                   VARCHAR2(4000)
+ S3_Q4_3                                                                                                                    VARCHAR2(4000)
+ S3_Q7_3                                                                                                                    VARCHAR2(4000)
+ S3_Q20_3                                                                                                                   VARCHAR2(4000)
+ S3_Q17_3                                                                                                                   VARCHAR2(4000)
+ S3_Q4_4                                                                                                                    VARCHAR2(4000)
+ S3_Q7_4                                                                                                                    VARCHAR2(4000)
+ S3_Q20_4                                                                                                                   VARCHAR2(4000)
+ S3_Q17_4                                                                                                                   VARCHAR2(4000)
+ S3_Q4_5                                                                                                                    VARCHAR2(4000)
+ S3_Q7_5                                                                                                                    VARCHAR2(4000)
+ S3_Q20_5                                                                                                                   VARCHAR2(4000)
+ S3_Q17_5                                                                                                                   VARCHAR2(4000)
+ S3_Q4_6                                                                                                                    VARCHAR2(4000)
+ S3_Q7_6                                                                                                                    VARCHAR2(4000)
+ S3_Q20_6                                                                                                                   VARCHAR2(4000)
+ S3_Q17_6                                                                                                                   VARCHAR2(4000)
+ S3_Q4_7                                                                                                                    VARCHAR2(4000)
+ S3_Q7_7                                                                                                                    VARCHAR2(4000)
+ S3_Q20_7                                                                                                                   VARCHAR2(4000)
+ S3_Q17_7                                                                                                                   VARCHAR2(4000)
+
+SQL> 
+SQL> PROMPT STAGING TABLE CREATED SUCCESSFULLY
+STAGING TABLE CREATED SUCCESSFULLY
+SQL> 
+SQL> SET ECHO OFF
+SQL> SPOOL OFF

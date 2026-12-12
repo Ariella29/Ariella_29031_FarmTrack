@@ -1,0 +1,418 @@
+SQL> @database/tests/10_validation.sql
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> WHENEVER SQLERROR EXIT SQL.SQLCODE
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT TEST 1 - FINAL TABLE RECORD COUNTS
+TEST 1 - FINAL TABLE RECORD COUNTS
+SQL> 
+SQL> SELECT 'HOUSEHOLD' AS TableName,
+  2  	    COUNT(1) AS Records FROM household
+  3  UNION ALL
+  4  SELECT 'CROP', COUNT(1) FROM crop
+  5  UNION ALL
+  6  SELECT 'FERTILIZER_SOURCE',
+  7  	    COUNT(1) FROM fertilizer_source
+  8  UNION ALL
+  9  SELECT 'PLOT', COUNT(1) FROM plot
+ 10  UNION ALL
+ 11  SELECT 'CROP_PRODUCTION',
+ 12  	    COUNT(1) FROM crop_production
+ 13  UNION ALL
+ 14  SELECT 'PLOT_FERTILIZER',
+ 15  	    COUNT(1) FROM plot_fertilizer;
+
+TABLENAME            RECORDS                                                                                                                                                                            
+----------------- ----------                                                                                                                                                                            
+HOUSEHOLD               3717                                                                                                                                                                            
+CROP                      75                                                                                                                                                                            
+FERTILIZER_SOURCE          6                                                                                                                                                                            
+PLOT                   32616                                                                                                                                                                            
+CROP_PRODUCTION        74549                                                                                                                                                                            
+PLOT_FERTILIZER        32616                                                                                                                                                                            
+
+6 rows selected.
+
+SQL> 
+SQL> PROMPT TEST 2 - SOURCE RECORD RECONCILIATION
+TEST 2 - SOURCE RECORD RECONCILIATION
+SQL> 
+SQL> SELECT
+  2  	 (SELECT COUNT(1) FROM stg_farmtrack_raw)
+  3  	     AS RawRecords,
+  4  	 (SELECT COUNT(1) FROM stg_plot_clean)
+  5  	     AS CleanPlots,
+  6  	 (SELECT COUNT(1) FROM plot)
+  7  	     AS LoadedPlots,
+  8  	 (SELECT COUNT(1) FROM plot_fertilizer)
+  9  	     AS LoadedFertilizer
+ 10  FROM dual;
+
+RAWRECORDS CLEANPLOTS LOADEDPLOTS LOADEDFERTILIZER                                                                                                                                                      
+---------- ---------- ----------- ----------------                                                                                                                                                      
+     32616      32616       32616            32616                                                                                                                                                      
+
+SQL> 
+SQL> SELECT
+  2  	 (SELECT SUM(CropCount) FROM stg_plot_clean)
+  3  	     AS DeclaredEntries,
+  4  	 (SELECT COUNT(1) FROM stg_crop_clean)
+  5  	     AS CleanEntries,
+  6  	 (SELECT COUNT(1) FROM crop_production)
+  7  	     AS LoadedEntries
+  8  FROM dual;
+
+DECLAREDENTRIES CLEANENTRIES LOADEDENTRIES                                                                                                                                                              
+--------------- ------------ -------------                                                                                                                                                              
+          74549        74549         74549                                                                                                                                                              
+
+SQL> 
+SQL> PROMPT TEST 3 - ORPHAN RECORD VALIDATION
+TEST 3 - ORPHAN RECORD VALIDATION
+SQL> 
+SQL> SELECT 'PLOT_HOUSEHOLD' AS Relationship,
+  2  	    COUNT(1) AS Orphans
+  3  FROM plot p
+  4  WHERE NOT EXISTS (
+  5  	 SELECT 1 FROM household h
+  6  	 WHERE h.HouseholdID = p.HouseholdID
+  7  )
+  8  UNION ALL
+  9  SELECT 'PRODUCTION_PLOT', COUNT(1)
+ 10  FROM crop_production cp
+ 11  WHERE NOT EXISTS (
+ 12  	 SELECT 1 FROM plot p
+ 13  	 WHERE p.HouseholdID = cp.HouseholdID
+ 14  	 AND p.Season = cp.Season
+ 15  	 AND p.PlotNumber = cp.PlotNumber
+ 16  )
+ 17  UNION ALL
+ 18  SELECT 'PRODUCTION_CROP', COUNT(1)
+ 19  FROM crop_production cp
+ 20  WHERE NOT EXISTS (
+ 21  	 SELECT 1 FROM crop c
+ 22  	 WHERE c.CropCode = cp.CropCode
+ 23  )
+ 24  UNION ALL
+ 25  SELECT 'FERTILIZER_PLOT', COUNT(1)
+ 26  FROM plot_fertilizer pf
+ 27  WHERE NOT EXISTS (
+ 28  	 SELECT 1 FROM plot p
+ 29  	 WHERE p.HouseholdID = pf.HouseholdID
+ 30  	 AND p.Season = pf.Season
+ 31  	 AND p.PlotNumber = pf.PlotNumber
+ 32  )
+ 33  UNION ALL
+ 34  SELECT 'FERTILIZER_SOURCE', COUNT(1)
+ 35  FROM plot_fertilizer pf
+ 36  WHERE pf.MainSource IS NOT NULL
+ 37  AND NOT EXISTS (
+ 38  	 SELECT 1 FROM fertilizer_source fs
+ 39  	 WHERE fs.SourceCode = pf.MainSource
+ 40  );
+
+RELATIONSHIP         ORPHANS                                                                                                                                                                            
+----------------- ----------                                                                                                                                                                            
+PLOT_HOUSEHOLD             0                                                                                                                                                                            
+PRODUCTION_PLOT            0                                                                                                                                                                            
+PRODUCTION_CROP            0                                                                                                                                                                            
+FERTILIZER_PLOT            0                                                                                                                                                                            
+FERTILIZER_SOURCE          0                                                                                                                                                                            
+
+SQL> 
+SQL> PROMPT TEST 4 - CONSTRAINT VALIDATION
+TEST 4 - CONSTRAINT VALIDATION
+SQL> 
+SQL> SELECT constraint_type,
+  2  	    status,
+  3  	    validated,
+  4  	    COUNT(1) AS TotalConstraints
+  5  FROM user_constraints
+  6  WHERE table_name IN (
+  7  	 'HOUSEHOLD',
+  8  	 'CROP',
+  9  	 'FERTILIZER_SOURCE',
+ 10  	 'PLOT',
+ 11  	 'CROP_PRODUCTION',
+ 12  	 'PLOT_FERTILIZER'
+ 13  )
+ 14  GROUP BY constraint_type, status, validated
+ 15  ORDER BY constraint_type;
+
+C STATUS     VALIDATED     TOTALCONSTRAINTS                                                                                                                                                             
+- ---------- ------------- ----------------                                                                                                                                                             
+C ENABLED    VALIDATED                   19                                                                                                                                                             
+P ENABLED    VALIDATED                    6                                                                                                                                                             
+R ENABLED    VALIDATED                    5                                                                                                                                                             
+U ENABLED    VALIDATED                    2                                                                                                                                                             
+
+SQL> 
+SQL> SELECT COUNT(1) AS InvalidConstraints
+  2  FROM user_constraints
+  3  WHERE table_name IN (
+  4  	 'HOUSEHOLD',
+  5  	 'CROP',
+  6  	 'FERTILIZER_SOURCE',
+  7  	 'PLOT',
+  8  	 'CROP_PRODUCTION',
+  9  	 'PLOT_FERTILIZER'
+ 10  )
+ 11  AND (
+ 12  	 status <> 'ENABLED'
+ 13  	 OR validated <> 'VALIDATED'
+ 14  );
+
+INVALIDCONSTRAINTS                                                                                                                                                                                      
+------------------                                                                                                                                                                                      
+                 0                                                                                                                                                                                      
+
+SQL> 
+SQL> PROMPT TEST 5 - INDEX VALIDATION
+TEST 5 - INDEX VALIDATION
+SQL> 
+SQL> COLUMN INDEX_NAME FORMAT A35
+SQL> COLUMN TABLE_NAME FORMAT A25
+SQL> COLUMN TABLESPACE_NAME FORMAT A25
+SQL> 
+SQL> SELECT index_name,
+  2  	    table_name,
+  3  	    tablespace_name,
+  4  	    status
+  5  FROM user_indexes
+  6  WHERE table_name IN (
+  7  	 'HOUSEHOLD',
+  8  	 'CROP',
+  9  	 'FERTILIZER_SOURCE',
+ 10  	 'PLOT',
+ 11  	 'CROP_PRODUCTION',
+ 12  	 'PLOT_FERTILIZER'
+ 13  )
+ 14  ORDER BY table_name, index_name;
+
+INDEX_NAME                          TABLE_NAME                TABLESPACE_NAME           STATUS                                                                                                          
+----------------------------------- ------------------------- ------------------------- ----------                                                                                                      
+IDX_CROP_UPPER_NAME                 CROP                      FARMTRACK_IDX             VALID                                                                                                           
+PK_CROP                             CROP                      FARMTRACK_IDX             VALID                                                                                                           
+IDX_CP_CROPCODE                     CROP_PRODUCTION           FARMTRACK_IDX             VALID                                                                                                           
+IDX_CP_SEASON_CROP                  CROP_PRODUCTION           FARMTRACK_IDX             VALID                                                                                                           
+PK_CROP_PRODUCTION                  CROP_PRODUCTION           FARMTRACK_IDX             VALID                                                                                                           
+UQ_CROP_PRODUCTION_ENTRY            CROP_PRODUCTION           FARMTRACK_IDX             VALID                                                                                                           
+PK_FERTILIZER_SOURCE                FERTILIZER_SOURCE         FARMTRACK_IDX             VALID                                                                                                           
+UQ_FERTILIZER_SOURCE_SOURCENAME     FERTILIZER_SOURCE         FARMTRACK_IDX             VALID                                                                                                           
+PK_HOUSEHOLD                        HOUSEHOLD                 FARMTRACK_IDX             VALID                                                                                                           
+IDX_PLOT_SEASON                     PLOT                      FARMTRACK_IDX             VALID                                                                                                           
+PK_PLOT                             PLOT                      FARMTRACK_IDX             VALID                                                                                                           
+IDX_PF_MAINSOURCE                   PLOT_FERTILIZER           FARMTRACK_IDX             VALID                                                                                                           
+PK_PLOT_FERTILIZER                  PLOT_FERTILIZER           FARMTRACK_IDX             VALID                                                                                                           
+
+13 rows selected.
+
+SQL> 
+SQL> PROMPT TEST 6 - REPORTING VIEW
+TEST 6 - REPORTING VIEW
+SQL> 
+SQL> COLUMN CropName FORMAT A35
+SQL> COLUMN HouseholdID FORMAT A20
+SQL> 
+SQL> SELECT HouseholdID,
+  2  	    Season,
+  3  	    PlotNumber,
+  4  	    CropName,
+  5  	    TotalHarvestQuantity
+  6  FROM vw_crop_production_report
+  7  FETCH FIRST 10 ROWS ONLY;
+
+HOUSEHOLDID              SEASON PLOTNUMBER CROPNAME                            TOTALHARVESTQUANTITY                                                                                                     
+-------------------- ---------- ---------- ----------------------------------- --------------------                                                                                                     
+301655.0                      1          8 Maize                                                 10                                                                                                     
+301655.0                      1          3 Maize                                                100                                                                                                     
+301655.0                      2          1 Maize                                                 60                                                                                                     
+301958.0                      1          3 Maize                                                250                                                                                                     
+301958.0                      2          3 Maize                                                 80                                                                                                     
+301959.0                      2          3 Maize                                                 40                                                                                                     
+301959.0                      1          3 Maize                                               22.5                                                                                                     
+301959.0                      1          2 Maize                                                300                                                                                                     
+301959.0                      2          4 Maize                                                100                                                                                                     
+301959.0                      2          2 Maize                                                 10                                                                                                     
+
+10 rows selected.
+
+SQL> 
+SQL> PROMPT TEST 7 - SUMMARY VIEW
+TEST 7 - SUMMARY VIEW
+SQL> 
+SQL> SELECT Season,
+  2  	    CropName,
+  3  	    ProductionRecords,
+  4  	    HouseholdCount
+  5  FROM vw_crop_season_summary
+  6  ORDER BY ProductionRecords DESC
+  7  FETCH FIRST 10 ROWS ONLY;
+
+    SEASON CROPNAME                            PRODUCTIONRECORDS HOUSEHOLDCOUNT                                                                                                                         
+---------- ----------------------------------- ----------------- --------------                                                                                                                         
+         1 Maize                                            6582           2965                                                                                                                         
+         2 Cassava                                          4541           2029                                                                                                                         
+         1 Bush bean                                        4148           2051                                                                                                                         
+         1 Cassava                                          4049           1896                                                                                                                         
+         2 Sweet potato                                     3873           1981                                                                                                                         
+         2 Cooking banana                                   3406           2342                                                                                                                         
+         1 Climbing bean                                    3404           1879                                                                                                                         
+         2 Banana for beer                                  3321           2002                                                                                                                         
+         1 Sweet potato                                     3273           1788                                                                                                                         
+         2 Climbing bean                                    3267           1843                                                                                                                         
+
+10 rows selected.
+
+SQL> 
+SQL> PROMPT TEST 8 - PROTECTED FERTILIZER VIEW
+TEST 8 - PROTECTED FERTILIZER VIEW
+SQL> 
+SQL> COLUMN FertilizerUsed FORMAT A15
+SQL> COLUMN SourceName FORMAT A35
+SQL> 
+SQL> SELECT HouseholdID,
+  2  	    Season,
+  3  	    PlotNumber,
+  4  	    FertilizerUsed,
+  5  	    SourceName
+  6  FROM vw_fertilizer_report
+  7  WHERE FertilizerUsed = 'Yes'
+  8  FETCH FIRST 10 ROWS ONLY;
+
+HOUSEHOLDID              SEASON PLOTNUMBER FERTILIZERUSED  SOURCENAME                                                                                                                                   
+-------------------- ---------- ---------- --------------- -----------------------------------                                                                                                          
+312250.0                      1          2 Yes             Agro-dealers                                                                                                                                 
+310917.0                      2          7 Yes             Agro-dealers                                                                                                                                 
+310972.0                      1         13 Yes             Agro-dealers                                                                                                                                 
+310972.0                      3          2 Yes             Agro-dealers                                                                                                                                 
+311444.0                      2          3 Yes             NGOs                                                                                                                                         
+312321.0                      2          3 Yes             Agro-dealers                                                                                                                                 
+311481.0                      1          4 Yes             Agro-dealers                                                                                                                                 
+312330.0                      1          1 Yes             Agriculture cooperative                                                                                                                      
+311035.0                      1          8 Yes             Agro-dealers                                                                                                                                 
+311035.0                      2         11 Yes             NGOs                                                                                                                                         
+
+10 rows selected.
+
+SQL> 
+SQL> PROMPT TEST 9 - JOIN QUERY
+TEST 9 - JOIN QUERY
+SQL> 
+SQL> SELECT c.CropName,
+  2  	    COUNT(1) AS ProductionRecords
+  3  FROM crop_production cp
+  4  JOIN crop c
+  5  ON c.CropCode = cp.CropCode
+  6  GROUP BY c.CropName
+  7  ORDER BY ProductionRecords DESC
+  8  FETCH FIRST 10 ROWS ONLY;
+
+CROPNAME                            PRODUCTIONRECORDS                                                                                                                                                   
+----------------------------------- -----------------                                                                                                                                                   
+Maize                                            9017                                                                                                                                                   
+Cassava                                          8628                                                                                                                                                   
+Sweet potato                                     7877                                                                                                                                                   
+Bush bean                                        7504                                                                                                                                                   
+Climbing bean                                    6688                                                                                                                                                   
+Cooking banana                                   6474                                                                                                                                                   
+Banana for beer                                  6415                                                                                                                                                   
+Dessert banana                                   6010                                                                                                                                                   
+Taro                                             2740                                                                                                                                                   
+Sorghum                                          2274                                                                                                                                                   
+
+10 rows selected.
+
+SQL> 
+SQL> PROMPT TEST 10 - GROUP BY QUERY
+TEST 10 - GROUP BY QUERY
+SQL> 
+SQL> SELECT Season,
+  2  	    COUNT(1) AS TotalPlots,
+  3  	    ROUND(AVG(PlotArea), 4) AS AveragePlotArea
+  4  FROM plot
+  5  GROUP BY Season
+  6  ORDER BY Season;
+
+    SEASON TOTALPLOTS AVERAGEPLOTAREA                                                                                                                                                                   
+---------- ---------- ---------------                                                                                                                                                                   
+         1      15473        900.5477                                                                                                                                                                   
+         2      15627        886.1568                                                                                                                                                                   
+         3       1516        512.1429                                                                                                                                                                   
+
+SQL> 
+SQL> PROMPT TEST 11 - SUBQUERY
+TEST 11 - SUBQUERY
+SQL> 
+SQL> SELECT COUNT(1) AS AboveAveragePlots
+  2  FROM plot
+  3  WHERE PlotArea > (
+  4  	 SELECT AVG(PlotArea)
+  5  	 FROM plot
+  6  );
+
+ABOVEAVERAGEPLOTS                                                                                                                                                                                       
+-----------------                                                                                                                                                                                       
+             9358                                                                                                                                                                                       
+
+SQL> 
+SQL> PROMPT TEST 12 - FERTILIZER USAGE ANALYSIS
+TEST 12 - FERTILIZER USAGE ANALYSIS
+SQL> 
+SQL> SELECT
+  2  	 CASE Used
+  3  	     WHEN 1 THEN 'Yes'
+  4  	     WHEN 2 THEN 'No'
+  5  	 END AS FertilizerUsed,
+  6  	 COUNT(1) AS TotalPlots,
+  7  	 ROUND(
+  8  	     COUNT(1) * 100 /
+  9  	     (SELECT COUNT(1) FROM plot_fertilizer),
+ 10  	     2
+ 11  	 ) AS Percentage
+ 12  FROM plot_fertilizer
+ 13  GROUP BY Used
+ 14  ORDER BY Used;
+
+FERTILIZERUSED  TOTALPLOTS PERCENTAGE                                                                                                                                                                   
+--------------- ---------- ----------                                                                                                                                                                   
+Yes                   9410      28.85                                                                                                                                                                   
+No                   23206      71.15                                                                                                                                                                   
+
+SQL> 
+SQL> PROMPT TEST 13 - VIEW STATUS
+TEST 13 - VIEW STATUS
+SQL> 
+SQL> COLUMN OBJECT_NAME FORMAT A35
+SQL> 
+SQL> SELECT object_name, status
+  2  FROM user_objects
+  3  WHERE object_type = 'VIEW'
+  4  ORDER BY object_name;
+
+OBJECT_NAME                         STATUS                                                                                                                                                              
+----------------------------------- ----------                                                                                                                                                          
+VW_CROP_PRODUCTION_REPORT           VALID                                                                                                                                                               
+VW_CROP_SEASON_SUMMARY              VALID                                                                                                                                                               
+VW_FERTILIZER_REPORT                VALID                                                                                                                                                               
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT FINAL DATABASE VALIDATION QUERIES COMPLETED
+FINAL DATABASE VALIDATION QUERIES COMPLETED
+SQL> 
+SQL> SET ECHO OFF
+SQL> SPOOL OFF

@@ -1,0 +1,517 @@
+SQL> @database/dml/07_load_tables.sql
+SQL> SET SERVEROUTPUT ON
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> DECLARE
+  2  	 v_count NUMBER;
+  3  BEGIN
+  4  	 SELECT
+  5  	     (SELECT COUNT(1) FROM household) +
+  6  	     (SELECT COUNT(1) FROM crop) +
+  7  	     (SELECT COUNT(1) FROM fertilizer_source) +
+  8  	     (SELECT COUNT(1) FROM plot) +
+  9  	     (SELECT COUNT(1) FROM crop_production) +
+ 10  	     (SELECT COUNT(1) FROM plot_fertilizer)
+ 11  	 INTO v_count FROM dual;
+ 12  
+ 13  	 IF v_count <> 0 THEN
+ 14  	     RAISE_APPLICATION_ERROR(
+ 15  		 -20001, 'Target tables are not empty'
+ 16  	     );
+ 17  	 END IF;
+ 18  END;
+ 19  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> PROMPT STEP 1 - LOAD HOUSEHOLDS
+STEP 1 - LOAD HOUSEHOLDS
+SQL> 
+SQL> INSERT INTO household (HouseholdID)
+  2  SELECT DISTINCT HouseholdID
+  3  FROM stg_plot_clean;
+
+3717 rows created.
+
+SQL> 
+SQL> PROMPT STEP 2 - LOAD CROP LOOKUP
+STEP 2 - LOAD CROP LOOKUP
+SQL> 
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (101, 'Maize');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (102, 'Paddy rice');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (103, 'Sorghum');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (104, 'Wheat');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (105, 'Other cereal(specify)');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (106, 'Bush bean');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (107, 'Climbing bean');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (108, 'Pea');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (109, 'Other pulse(specify)');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (110, 'Irish potato');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (111, 'Sweet potato');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (112, 'Taro');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (113, 'Yams');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (115, 'Tomato');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (116, 'Cabbage');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (117, 'Cauliflower');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (118, 'Onion');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (119, 'Carrot');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (120, 'Eggplant');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (121, 'Other seasonal vegetables(specify)');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (122, 'Soybean');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (123, 'Groundnut');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (124, 'Sun flower');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (125, 'Black eggplant');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (126, 'Sweet pepper');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (127, 'Amaranth');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (128, 'Celery');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (129, 'Spinach');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (130, 'Small red bean');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (131, 'Beet root');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (132, 'Garlic');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (134, 'Leek');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (135, 'French beans');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (136, 'Letus');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (138, 'Millet');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (139, 'Cucumber');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (140, 'Chia seeds');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (141, 'Other seasonal crops(specify).');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (144, 'Lemongrass');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (145, 'Geranium');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (148, 'Artemesia');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (201, 'Pyrethrum');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (202, 'Pepper');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (203, 'Pumpkin');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (204, 'Napia grass');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (205, 'Sugar cane');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (206, 'Tobacco');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (301, 'Cooking banana');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (302, 'Dessert banana');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (303, 'Banana for beer');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (304, 'Coffee');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (305, 'Cassava');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (306, 'Mulberry');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (307, 'Jatropha');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (309, 'Macadamia');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (311, 'Other perennial crop (Specify).');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (401, 'Tree tomato');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (402, 'Pineapple');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (403, 'Avocado');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (404, 'Passion fruits');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (406, 'Mango');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (408, 'Papaya');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (409, 'Orange');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (410, 'Lemon');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (411, 'Guava');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (414, 'Mandoline');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (416, 'Goosebery');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (419, 'Other fruits (specify).');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (501, 'Napia grass for fodder');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (502, 'Maize for fodder');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (505, 'Desmodium');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (506, 'Mucuna');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (507, 'Setaria');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (508, 'Tripsacum');
+
+1 row created.
+
+SQL> INSERT INTO crop (CropCode, CropName) VALUES (510, 'Other fodder crop (specify).');
+
+1 row created.
+
+SQL> PROMPT STEP 3 - LOAD FERTILIZER SOURCES
+STEP 3 - LOAD FERTILIZER SOURCES
+SQL> INSERT INTO fertilizer_source (SourceCode, SourceName) VALUES (1, 'Government (MINAGRI/RAB/NAEB)');
+
+1 row created.
+
+SQL> INSERT INTO fertilizer_source (SourceCode, SourceName) VALUES (2, 'Agro-dealers');
+
+1 row created.
+
+SQL> INSERT INTO fertilizer_source (SourceCode, SourceName) VALUES (3, 'NGOs');
+
+1 row created.
+
+SQL> INSERT INTO fertilizer_source (SourceCode, SourceName) VALUES (4, 'Market');
+
+1 row created.
+
+SQL> INSERT INTO fertilizer_source (SourceCode, SourceName) VALUES (5, 'Agriculture cooperative');
+
+1 row created.
+
+SQL> INSERT INTO fertilizer_source (SourceCode, SourceName) VALUES (6, 'Other place');
+
+1 row created.
+
+SQL> 
+SQL> PROMPT STEP 4 - LOAD PLOTS
+STEP 4 - LOAD PLOTS
+SQL> 
+SQL> INSERT INTO plot (
+  2  	 HouseholdID, Season, PlotNumber, PlotArea
+  3  )
+  4  SELECT HouseholdID, Season, PlotNumber, PlotArea
+  5  FROM stg_plot_clean;
+
+32616 rows created.
+
+SQL> 
+SQL> PROMPT STEP 5 - LOAD CROP PRODUCTION
+STEP 5 - LOAD CROP PRODUCTION
+SQL> 
+SQL> INSERT INTO crop_production (
+  2  	 HouseholdID,
+  3  	 Season,
+  4  	 PlotNumber,
+  5  	 CropEntryNumber,
+  6  	 CropCode,
+  7  	 SowingPeriodCode,
+  8  	 TotalHarvestQuantity
+  9  )
+ 10  SELECT
+ 11  	 HouseholdID,
+ 12  	 Season,
+ 13  	 PlotNumber,
+ 14  	 CropEntryNumber,
+ 15  	 CropCode,
+ 16  	 SowingPeriodCode,
+ 17  	 TotalHarvestQuantity
+ 18  FROM stg_crop_clean;
+
+74549 rows created.
+
+SQL> 
+SQL> PROMPT STEP 6 - LOAD PLOT FERTILIZER
+STEP 6 - LOAD PLOT FERTILIZER
+SQL> 
+SQL> INSERT INTO plot_fertilizer (
+  2  	 HouseholdID,
+  3  	 Season,
+  4  	 PlotNumber,
+  5  	 Used,
+  6  	 MainSource,
+  7  	 OtherSource
+  8  )
+  9  SELECT
+ 10  	 HouseholdID,
+ 11  	 Season,
+ 12  	 PlotNumber,
+ 13  	 Used,
+ 14  	 MainSource,
+ 15  	 OtherSource
+ 16  FROM stg_plot_clean;
+
+32616 rows created.
+
+SQL> 
+SQL> PROMPT STEP 7 - RECONCILE RECORD COUNTS
+STEP 7 - RECONCILE RECORD COUNTS
+SQL> 
+SQL> SELECT 'HOUSEHOLD' AS TableName,
+  2  	    COUNT(1) AS Records FROM household
+  3  UNION ALL
+  4  SELECT 'CROP', COUNT(1) FROM crop
+  5  UNION ALL
+  6  SELECT 'FERTILIZER_SOURCE',
+  7  	    COUNT(1) FROM fertilizer_source
+  8  UNION ALL
+  9  SELECT 'PLOT', COUNT(1) FROM plot
+ 10  UNION ALL
+ 11  SELECT 'CROP_PRODUCTION',
+ 12  	    COUNT(1) FROM crop_production
+ 13  UNION ALL
+ 14  SELECT 'PLOT_FERTILIZER',
+ 15  	    COUNT(1) FROM plot_fertilizer;
+
+TABLENAME            RECORDS                                                                                                                                                                            
+----------------- ----------                                                                                                                                                                            
+HOUSEHOLD               3717                                                                                                                                                                            
+CROP                      75                                                                                                                                                                            
+FERTILIZER_SOURCE          6                                                                                                                                                                            
+PLOT                   32616                                                                                                                                                                            
+CROP_PRODUCTION        74549                                                                                                                                                                            
+PLOT_FERTILIZER        32616                                                                                                                                                                            
+
+6 rows selected.
+
+SQL> 
+SQL> DECLARE
+  2  	 v_h NUMBER;
+  3  	 v_c NUMBER;
+  4  	 v_f NUMBER;
+  5  	 v_p NUMBER;
+  6  	 v_cp NUMBER;
+  7  	 v_pf NUMBER;
+  8  BEGIN
+  9  	 SELECT COUNT(1) INTO v_h FROM household;
+ 10  	 SELECT COUNT(1) INTO v_c FROM crop;
+ 11  	 SELECT COUNT(1) INTO v_f FROM fertilizer_source;
+ 12  	 SELECT COUNT(1) INTO v_p FROM plot;
+ 13  	 SELECT COUNT(1) INTO v_cp FROM crop_production;
+ 14  	 SELECT COUNT(1) INTO v_pf FROM plot_fertilizer;
+ 15  
+ 16  	 IF v_h <> 3717 OR v_c <> 75
+ 17  	    OR v_f <> 6 OR v_p <> 32616
+ 18  	    OR v_cp <> 74549 OR v_pf <> 32616
+ 19  	 THEN
+ 20  	     RAISE_APPLICATION_ERROR(
+ 21  		 -20002, 'Record count reconciliation failed'
+ 22  	     );
+ 23  	 END IF;
+ 24  
+ 25  	 DBMS_OUTPUT.PUT_LINE(
+ 26  	     'ALL EXPECTED RECORD COUNTS MATCH'
+ 27  	 );
+ 28  END;
+ 29  /
+ALL EXPECTED RECORD COUNTS MATCH                                                                                                                                                                        
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> 
+SQL> PROMPT ALL SIX TABLES LOADED SUCCESSFULLY
+ALL SIX TABLES LOADED SUCCESSFULLY
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> SET ECHO OFF
+SQL> SPOOL OFF

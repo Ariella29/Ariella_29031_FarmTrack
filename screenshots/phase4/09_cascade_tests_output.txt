@@ -1,0 +1,396 @@
+SQL> @database/tests/09_cascade_tests.sql
+SQL> SET SERVEROUTPUT ON
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> SET FEEDBACK ON
+SQL> SET AUTOCOMMIT OFF
+SQL> SET NULL '[NULL]'
+SQL> 
+SQL> WHENEVER SQLERROR CONTINUE NONE
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT FARMTRACK - REFERENTIAL INTEGRITY TESTS
+FARMTRACK - REFERENTIAL INTEGRITY TESTS
+SQL> 
+SQL> SAVEPOINT before_cascade_tests;
+
+Savepoint created.
+
+SQL> 
+SQL> -- Prepare temporary test records
+SQL> 
+SQL> INSERT INTO household (HouseholdID)
+  2  VALUES ('TEST_RI_001');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO crop (CropCode, CropName)
+  2  VALUES (999, 'TEST_CROP');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO fertilizer_source (SourceCode, SourceName)
+  2  VALUES (1, 'TEST_SOURCE');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO plot
+  2  (HouseholdID, Season, PlotNumber, PlotArea)
+  3  VALUES
+  4  ('TEST_RI_001', 1, 1, 2.5);
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO crop_production
+  2  (HouseholdID, Season, PlotNumber,
+  3  CropEntryNumber, CropCode,
+  4  SowingPeriodCode, TotalHarvestQuantity)
+  5  VALUES
+  6  ('TEST_RI_001', 1, 1, 1, 999, 1, 100);
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO plot_fertilizer
+  2  (HouseholdID, Season, PlotNumber,
+  3  Used, MainSource, OtherSource)
+  4  VALUES
+  5  ('TEST_RI_001', 1, 1, 1, 1, NULL);
+
+1 row created.
+
+SQL> 
+SQL> -- TEST 1: NO ACTION - HOUSEHOLD
+SQL> 
+SQL> PROMPT =========================================
+=========================================
+SQL> PROMPT TEST 1 - NO ACTION: HOUSEHOLD
+TEST 1 - NO ACTION: HOUSEHOLD
+SQL> PROMPT Expected error: ORA-02292
+Expected error: ORA-02292
+SQL> PROMPT =========================================
+=========================================
+SQL> 
+SQL> DELETE FROM household
+  2  WHERE HouseholdID = 'TEST_RI_001';
+DELETE FROM household
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (ARIELLA_ADMIN.FK_PLOT_HOUSEHOLD) violated - child record found 
+
+
+SQL> 
+SQL> SELECT COUNT(*) AS household_remaining
+  2  FROM household
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+HOUSEHOLD_REMAINING                                                                                                                                                                                     
+-------------------                                                                                                                                                                                     
+                  1                                                                                                                                                                                     
+
+1 row selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS plot_remaining
+  2  FROM plot
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+PLOT_REMAINING                                                                                                                                                                                          
+--------------                                                                                                                                                                                          
+             1                                                                                                                                                                                          
+
+1 row selected.
+
+SQL> 
+SQL> -- TEST 2: NO ACTION - CROP
+SQL> 
+SQL> PROMPT =========================================
+=========================================
+SQL> PROMPT TEST 2 - NO ACTION: CROP
+TEST 2 - NO ACTION: CROP
+SQL> PROMPT Expected error: ORA-02292
+Expected error: ORA-02292
+SQL> PROMPT =========================================
+=========================================
+SQL> 
+SQL> DELETE FROM crop
+  2  WHERE CropCode = 999;
+DELETE FROM crop
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (ARIELLA_ADMIN.FK_CROP_PRODUCTION_CROP) violated - child record found 
+
+
+SQL> 
+SQL> SELECT COUNT(*) AS crop_remaining
+  2  FROM crop
+  3  WHERE CropCode = 999;
+
+CROP_REMAINING                                                                                                                                                                                          
+--------------                                                                                                                                                                                          
+             1                                                                                                                                                                                          
+
+1 row selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS production_remaining
+  2  FROM crop_production
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+PRODUCTION_REMAINING                                                                                                                                                                                    
+--------------------                                                                                                                                                                                    
+                   1                                                                                                                                                                                    
+
+1 row selected.
+
+SQL> 
+SQL> -- TEST 3: SET NULL
+SQL> 
+SQL> PROMPT =========================================
+=========================================
+SQL> PROMPT TEST 3 - ON DELETE SET NULL
+TEST 3 - ON DELETE SET NULL
+SQL> PROMPT =========================================
+=========================================
+SQL> 
+SQL> PROMPT Before deleting fertilizer source
+Before deleting fertilizer source
+SQL> 
+SQL> SELECT HouseholdID, Used, MainSource
+  2  FROM plot_fertilizer
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+HOUSEHOLDID                USED MAINSOURCE                                                                                                                                                              
+-------------------- ---------- ----------                                                                                                                                                              
+TEST_RI_001                   1          1                                                                                                                                                              
+
+1 row selected.
+
+SQL> 
+SQL> DELETE FROM fertilizer_source
+  2  WHERE SourceCode = 1;
+
+1 row deleted.
+
+SQL> 
+SQL> PROMPT After deleting fertilizer source
+After deleting fertilizer source
+SQL> 
+SQL> SELECT HouseholdID, Used, MainSource
+  2  FROM plot_fertilizer
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+HOUSEHOLDID                USED MAINSOURCE                                                                                                                                                              
+-------------------- ---------- ----------                                                                                                                                                              
+TEST_RI_001                   1 [NULL]                                                                                                                                                                  
+
+1 row selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS source_remaining
+  2  FROM fertilizer_source
+  3  WHERE SourceCode = 1;
+
+SOURCE_REMAINING                                                                                                                                                                                        
+----------------                                                                                                                                                                                        
+               0                                                                                                                                                                                        
+
+1 row selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS child_with_null_source
+  2  FROM plot_fertilizer
+  3  WHERE HouseholdID = 'TEST_RI_001'
+  4  AND MainSource IS NULL;
+
+CHILD_WITH_NULL_SOURCE                                                                                                                                                                                  
+----------------------                                                                                                                                                                                  
+                     1                                                                                                                                                                                  
+
+1 row selected.
+
+SQL> 
+SQL> -- TEST 4: CASCADE
+SQL> 
+SQL> PROMPT =========================================
+=========================================
+SQL> PROMPT TEST 4 - ON DELETE CASCADE
+TEST 4 - ON DELETE CASCADE
+SQL> PROMPT =========================================
+=========================================
+SQL> 
+SQL> PROMPT Before deleting parent plot
+Before deleting parent plot
+SQL> 
+SQL> SELECT COUNT(*) AS production_before
+  2  FROM crop_production
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+PRODUCTION_BEFORE                                                                                                                                                                                       
+-----------------                                                                                                                                                                                       
+                1                                                                                                                                                                                       
+
+1 row selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS fertilizer_before
+  2  FROM plot_fertilizer
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+FERTILIZER_BEFORE                                                                                                                                                                                       
+-----------------                                                                                                                                                                                       
+                1                                                                                                                                                                                       
+
+1 row selected.
+
+SQL> 
+SQL> DELETE FROM plot
+  2  WHERE HouseholdID = 'TEST_RI_001'
+  3  AND Season = 1
+  4  AND PlotNumber = 1;
+
+1 row deleted.
+
+SQL> 
+SQL> PROMPT After deleting parent plot
+After deleting parent plot
+SQL> 
+SQL> SELECT COUNT(*) AS plot_after
+  2  FROM plot
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+PLOT_AFTER                                                                                                                                                                                              
+----------                                                                                                                                                                                              
+         0                                                                                                                                                                                              
+
+1 row selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS production_after
+  2  FROM crop_production
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+PRODUCTION_AFTER                                                                                                                                                                                        
+----------------                                                                                                                                                                                        
+               0                                                                                                                                                                                        
+
+1 row selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS fertilizer_after
+  2  FROM plot_fertilizer
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+FERTILIZER_AFTER                                                                                                                                                                                        
+----------------                                                                                                                                                                                        
+               0                                                                                                                                                                                        
+
+1 row selected.
+
+SQL> 
+SQL> -- TEST 5: DELETE WITHOUT DEPENDENT CHILDREN
+SQL> 
+SQL> PROMPT =========================================
+=========================================
+SQL> PROMPT TEST 5 - DELETE HOUSEHOLD WITHOUT CHILDREN
+TEST 5 - DELETE HOUSEHOLD WITHOUT CHILDREN
+SQL> PROMPT =========================================
+=========================================
+SQL> 
+SQL> DELETE FROM household
+  2  WHERE HouseholdID = 'TEST_RI_001';
+
+1 row deleted.
+
+SQL> 
+SQL> SELECT COUNT(*) AS household_after
+  2  FROM household
+  3  WHERE HouseholdID = 'TEST_RI_001';
+
+HOUSEHOLD_AFTER                                                                                                                                                                                         
+---------------                                                                                                                                                                                         
+              0                                                                                                                                                                                         
+
+1 row selected.
+
+SQL> 
+SQL> -- Rollback all temporary test data
+SQL> 
+SQL> PROMPT =========================================
+=========================================
+SQL> PROMPT FINAL VALIDATION AND CLEANUP
+FINAL VALIDATION AND CLEANUP
+SQL> PROMPT =========================================
+=========================================
+SQL> 
+SQL> ROLLBACK TO before_cascade_tests;
+
+Rollback complete.
+
+SQL> 
+SQL> SELECT 'HOUSEHOLD' AS table_name, COUNT() AS total_rows
+  2  FROM household
+  3  UNION ALL
+  4  SELECT 'CROP', COUNT() FROM crop
+  5  UNION ALL
+  6  SELECT 'FERTILIZER_SOURCE', COUNT() FROM fertilizer_source
+  7  UNION ALL
+  8  SELECT 'PLOT', COUNT() FROM plot
+  9  UNION ALL
+ 10  SELECT 'CROP_PRODUCTION', COUNT() FROM crop_production
+ 11  UNION ALL
+ 12  SELECT 'PLOT_FERTILIZER', COUNT() FROM plot_fertilizer;
+SELECT 'HOUSEHOLD' AS table_name, COUNT() AS total_rows
+                                  *
+ERROR at line 1:
+ORA-00909: invalid number of arguments 
+
+
+SQL> 
+SQL> COLUMN TABLE_NAME FORMAT A20
+SQL> COLUMN CONSTRAINT_NAME FORMAT A40
+SQL> COLUMN DELETE_RULE FORMAT A15
+SQL> 
+SQL> SELECT table_name,
+  2  constraint_name,
+  3  delete_rule,
+  4  status,
+  5  validated
+  6  FROM user_constraints
+  7  WHERE constraint_type = 'R'
+  8  ORDER BY table_name, constraint_name;
+
+TABLE_NAME           CONSTRAINT_NAME                          DELETE_RULE     STATUS   VALIDATED                                                                                                        
+-------------------- ---------------------------------------- --------------- -------- -------------                                                                                                    
+CROP_PRODUCTION      FK_CROP_PRODUCTION_CROP                  NO ACTION       ENABLED  VALIDATED                                                                                                        
+CROP_PRODUCTION      FK_CROP_PRODUCTION_PLOT                  CASCADE         ENABLED  VALIDATED                                                                                                        
+PLOT                 FK_PLOT_HOUSEHOLD                        NO ACTION       ENABLED  VALIDATED                                                                                                        
+PLOT_FERTILIZER      FK_PLOT_FERTILIZER_FERTILIZER_SOURCE     SET NULL        ENABLED  VALIDATED                                                                                                        
+PLOT_FERTILIZER      FK_PLOT_FERTILIZER_PLOT                  CASCADE         ENABLED  VALIDATED                                                                                                        
+
+5 rows selected.
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT END OF REFERENTIAL INTEGRITY TESTS
+END OF REFERENTIAL INTEGRITY TESTS
+SQL> 
+SQL> SET NULL ''
+SQL> SET ECHO OFF
+SQL> SPOOL OFF
