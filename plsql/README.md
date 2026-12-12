@@ -1,4 +1,4 @@
-# Phase V – PL/SQL Development
+# Phase V - PL/SQL Development
 
 ## Student Information
 
@@ -7,9 +7,9 @@
 | Student Name | IRIZA NTAGANDA Ariella |
 | Student ID | 29031 |
 | Group | B |
-| Course | INSY 8311 – Database Development with PL/SQL |
+| Course | INSY 8311 - Database Development with PL/SQL |
 | Instructor | Eric Maniraguha |
-| Project | FarmTrack – Farming System Database |
+| Project | FarmTrack - Farming System Database |
 | Institution | Adventist University of Central Africa |
 | Oracle PDB | B_29031_ARIELLA_FARMTRACK_DB |
 | Database Administrator | ARIELLA_ADMIN |
@@ -218,7 +218,7 @@ Transaction tests will use isolated temporary records. Any committed test record
 
 Three agricultural analyses will be implemented using Oracle SQL window functions.
 
-#### Analysis 1 – Crop Popularity Ranking
+#### Analysis 1 - Crop Popularity Ranking
 
 **Window function:** DENSE_RANK()
 
@@ -228,7 +228,7 @@ The analysis will group production records by crop and season and rank crops acc
 
 **Business value:** Agricultural managers can identify commonly recorded crops and prioritize relevant agricultural training, seed distribution and production support.
 
-#### Analysis 2 – Seasonal Production Comparison
+#### Analysis 2 - Seasonal Production Comparison
 
 **Window function:** LAG()
 
@@ -240,7 +240,7 @@ The analysis will calculate production record counts for each season and compare
 
 Because the dataset represents a single survey year, the comparison will not be interpreted as a multi-year growth trend.
 
-#### Analysis 3 – Cumulative Agricultural Production Records
+#### Analysis 3 - Cumulative Agricultural Production Records
 
 **Window function:** SUM() OVER()
 
