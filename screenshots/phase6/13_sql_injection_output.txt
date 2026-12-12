@@ -1,0 +1,22 @@
+SQL> 
+SQL> @"C:\Users\USER\Documents\PL & SQL Project\PHASE 2\Ariella_29031_FarmTrack\tests\17_sql_injection_tests.sql"
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                
+------------------------------                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                            
+=== SQL INJECTION PREVENTION ===                                                                                        
+Original crop count: 75                                                                                                 
+S01 PASS: Valid crop search.                                                                                            
+Malicious input: ' OR '1'='1                                                                                            
+Matching records: 0                                                                                                     
+S02 PASS: Injection prevented.                                                                                          
+Final crop count: 75                                                                                                    
+S03 PASS: Crop data unchanged.                                                                                          
+Protection: Static parameterized SQL.                                                                                   
+User input is treated as data.                                                                                          
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> SPOOL OFF

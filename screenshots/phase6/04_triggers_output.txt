@@ -1,0 +1,75 @@
+SQL> 
+SQL> @04_enforce_dml.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                              
+------------------------------                                                                                                                        
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                          
+
+Procedure created.
+
+No errors.
+SQL> 
+SQL> @05_simple_triggers.sql
+
+Trigger created.
+
+No errors.
+
+Trigger created.
+
+No errors.
+
+Trigger created.
+
+No errors.
+
+Trigger created.
+
+No errors.
+
+Trigger created.
+
+No errors.
+SQL> 
+SQL> @06_compound_trigger.sql
+
+Trigger created.
+
+No errors.
+=== TRIGGER VERIFICATION ===
+
+TRIGGER_NAME                   TABLE_NAME                STATUS                                                                                       
+------------------------------ ------------------------- ----------                                                                                   
+TRG_FT_CROP                    CROP                      ENABLED                                                                                      
+TRG_FT_CROP_PROD               CROP_PRODUCTION           ENABLED                                                                                      
+TRG_FT_FERT_SOURCE             FERTILIZER_SOURCE         ENABLED                                                                                      
+TRG_FT_HOUSEHOLD               HOUSEHOLD                 ENABLED                                                                                      
+TRG_FT_PLOT                    PLOT                      ENABLED                                                                                      
+TRG_FT_PLOT_FERT               PLOT_FERTILIZER           ENABLED                                                                                      
+
+6 rows selected.
+
+=== OBJECT COMPILATION STATUS ===
+
+OBJECT_NAME                    OBJECT_TYPE     STATUS                                                                                                 
+------------------------------ --------------- ----------                                                                                             
+PR_FT_ENFORCE_DML              PROCEDURE       VALID                                                                                                  
+TRG_FT_CROP                    TRIGGER         VALID                                                                                                  
+TRG_FT_CROP_PROD               TRIGGER         VALID                                                                                                  
+TRG_FT_FERT_SOURCE             TRIGGER         VALID                                                                                                  
+TRG_FT_HOUSEHOLD               TRIGGER         VALID                                                                                                  
+TRG_FT_PLOT                    TRIGGER         VALID                                                                                                  
+TRG_FT_PLOT_FERT               TRIGGER         VALID                                                                                                  
+
+7 rows selected.
+
+=== COMPILATION ERRORS ===
+
+COMPILATION_ERRORS                                                                                                                                    
+------------------                                                                                                                                    
+                 0                                                                                                                                    
+
+=== TRIGGER INSTALLATION FINISHED ===
+SQL> 
+SQL> SPOOL OFF

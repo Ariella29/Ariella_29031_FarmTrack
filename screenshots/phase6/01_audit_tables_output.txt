@@ -1,0 +1,48 @@
+SQL> 
+SQL> @01_create_audit_tables.sql
+=== FARMTRACK PHASE VI ===
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+
+Table created.
+
+
+Table created.
+
+
+Index created.
+
+
+Index created.
+
+=== TABLE VERIFICATION ===
+
+TABLE_NAME                     TABLESPACE_NAME                                                                                                                                                          
+------------------------------ -------------------------                                                                                                                                                
+FARMTRACK_AUDIT_LOG            FARMTRACK_DATA                                                                                                                                                           
+HOLIDAYS                       FARMTRACK_DATA                                                                                                                                                           
+
+=== HOLIDAY TABLE STRUCTURE ===
+ Name                                                                                                              Null?    Type
+ ----------------------------------------------------------------------------------------------------------------- -------- ----------------------------------------------------------------------------
+ HOLIDAYDATE                                                                                                       NOT NULL DATE
+ HOLIDAYNAME                                                                                                       NOT NULL VARCHAR2(150 CHAR)
+
+=== AUDIT TABLE STRUCTURE ===
+ Name                                                                                                              Null?    Type
+ ----------------------------------------------------------------------------------------------------------------- -------- ----------------------------------------------------------------------------
+ AUDITID                                                                                                           NOT NULL NUMBER
+ DATABASEUSER                                                                                                      NOT NULL VARCHAR2(128 CHAR)
+ ATTEMPTTIME                                                                                                       NOT NULL TIMESTAMP(6) WITH TIME ZONE
+ EFFECTIVEDATE                                                                                                     NOT NULL DATE
+ TABLENAME                                                                                                         NOT NULL VARCHAR2(128 CHAR)
+ OPERATION                                                                                                         NOT NULL VARCHAR2(10 CHAR)
+ RESULT                                                                                                            NOT NULL VARCHAR2(10 CHAR)
+ REASON                                                                                                                     VARCHAR2(500 CHAR)
+
+=== PHASE VI TABLE CREATION FINISHED ===
+SQL> 
+SQL> SPOOL OFF

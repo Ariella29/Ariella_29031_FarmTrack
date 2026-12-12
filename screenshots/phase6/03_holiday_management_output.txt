@@ -1,0 +1,38 @@
+SQL> 
+SQL> @03_holiday_management.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                              
+------------------------------                                                                                                                        
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                          
+
+2 rows merged.
+
+
+Commit complete.
+
+=== UPCOMING MONTH BOUNDARIES ===
+
+CURRENT_DA UPCOMING_M FOLLOWING_                                                                                                                      
+---------- ---------- ----------                                                                                                                      
+2026-12-12 2027-01-01 2027-02-01                                                                                                                      
+
+=== UPCOMING MONTH HOLIDAYS ===
+
+HOLIDAY_DATE    HOLIDAY_NAME                        DAY_NAME                                                                                          
+--------------- ----------------------------------- ------------                                                                                      
+2027-01-01      New Year Day                        FRIDAY                                                                                            
+2027-01-02      Day after New Year                  SATURDAY                                                                                          
+
+=== HOLIDAY ACCESS TESTS ===
+
+TEST_CASE                           EXPECTED   ACTUAL     STATUS                                                                                      
+----------------------------------- ---------- ---------- ----------                                                                                  
+New Year holiday                    DENIED     DENIED     PASS                                                                                        
+Saturday holiday                    DENIED     DENIED     PASS                                                                                        
+Ordinary Sunday                     ALLOWED    ALLOWED    PASS                                                                                        
+Ordinary Monday                     DENIED     DENIED     PASS                                                                                        
+
+=== HOLIDAY VALIDATION FINISHED ===
+SQL> 
+SQL> SPOOL OFF

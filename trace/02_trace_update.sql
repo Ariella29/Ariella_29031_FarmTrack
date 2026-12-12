@@ -1,0 +1,44 @@
+-- Name: IRIZA NTAGANDA Ariella
+-- Student ID: 29031
+-- Group: B
+-- Project: FarmTrack - Farming System Database
+-- Phase VI: SQL Trace Transaction 2 - UPDATE
+
+SET DEFINE OFF
+SET SERVEROUTPUT ON
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+
+SHOW USER
+SHOW CON_NAME
+
+ROLLBACK;
+
+EXEC pkg_ft_test_clock.set_test_date(DATE '2026-12-13');
+
+INSERT INTO household (HouseholdID)
+VALUES ('FT_TEST_29031_TR2');
+
+ALTER SESSION SET TRACEFILE_IDENTIFIER = 'FT29031_TX2';
+
+ALTER SESSION SET SQL_TRACE = TRUE;
+
+UPDATE household
+SET HouseholdID = 'FT_TEST_29031_UPD'
+WHERE HouseholdID = 'FT_TEST_29031_TR2';
+
+SELECT COUNT(1) AS Updated_Record
+FROM household
+WHERE HouseholdID = 'FT_TEST_29031_UPD';
+
+ROLLBACK;
+
+ALTER SESSION SET SQL_TRACE = FALSE;
+
+EXEC pkg_ft_test_clock.reset_test_date;
+
+SELECT COUNT(1) AS Remaining_Records
+FROM household
+WHERE HouseholdID IN
+('FT_TEST_29031_TR2','FT_TEST_29031_UPD');
+
+PROMPT TRANSACTION 2 TRACE COMPLETED

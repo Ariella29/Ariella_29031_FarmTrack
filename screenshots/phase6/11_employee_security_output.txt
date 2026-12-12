@@ -1,0 +1,97 @@
+SQL> 
+SQL> SHOW USER
+USER is "FT_EMPLOYEE"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                          
+------------------------------                                                                                                    
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                      
+SQL> 
+SQL> PROMPT === EMPLOYEE READ ACCESS ===
+=== EMPLOYEE READ ACCESS ===
+SQL> 
+SQL> SELECT COUNT(1) AS Household_Count
+  2  FROM ARIELLA_ADMIN.household;
+
+HOUSEHOLD_COUNT                                                                                                                   
+---------------                                                                                                                   
+           3717                                                                                                                   
+
+SQL> 
+SQL> PROMPT === WEEKEND INSERT TEST ===
+=== WEEKEND INSERT TEST ===
+SQL> 
+SQL> INSERT INTO ARIELLA_ADMIN.household
+  2  VALUES ('FT_TEST_29031_EMP');
+
+1 row created.
+
+SQL> 
+SQL> SELECT COUNT(1) AS Test_Record
+  2  FROM ARIELLA_ADMIN.household
+  3  WHERE HouseholdID = 'FT_TEST_29031_EMP';
+
+TEST_RECORD                                                                                                                       
+-----------                                                                                                                       
+          1                                                                                                                       
+
+SQL> 
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> 
+SQL> SELECT COUNT(1) AS Remaining_Records
+  2  FROM ARIELLA_ADMIN.household
+  3  WHERE HouseholdID = 'FT_TEST_29031_EMP';
+
+REMAINING_RECORDS                                                                                                                 
+-----------------                                                                                                                 
+                0                                                                                                                 
+
+SQL> 
+SQL> PROMPT === RESTRICTED HOLIDAY ACCESS ===
+=== RESTRICTED HOLIDAY ACCESS ===
+SQL> 
+SQL> DELETE FROM ARIELLA_ADMIN.holidays
+  2  WHERE HolidayDate = DATE '2027-01-02';
+DELETE FROM ARIELLA_ADMIN.holidays
+                          *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+SQL> 
+SQL> PROMPT === RESTRICTED AUDIT ACCESS ===
+=== RESTRICTED AUDIT ACCESS ===
+SQL> 
+SQL> SELECT COUNT(1)
+  2  FROM ARIELLA_ADMIN.farmtrack_audit_log;
+FROM ARIELLA_ADMIN.farmtrack_audit_log
+                   *
+ERROR at line 2:
+ORA-00942: table or view does not exist 
+
+
+SQL> 
+SQL> PROMPT === RESTRICTED CLOCK ACCESS ===
+=== RESTRICTED CLOCK ACCESS ===
+SQL> 
+SQL> EXEC ARIELLA_ADMIN.pkg_ft_test_clock.set_test_date(DATE '2026-12-13');
+BEGIN ARIELLA_ADMIN.pkg_ft_test_clock.set_test_date(DATE '2026-12-13'); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7: 
+PLS-00201: identifier 'ARIELLA_ADMIN.PKG_FT_TEST_CLOCK' must be declared 
+ORA-06550: line 1, column 7: 
+PL/SQL: Statement ignored 
+
+
+SQL> 
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> 
+SQL> SPOOL OFF

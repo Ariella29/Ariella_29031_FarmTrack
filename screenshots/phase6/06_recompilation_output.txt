@@ -1,0 +1,129 @@
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                              
+------------------------------                                                                                                                        
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                          
+SQL> 
+SQL> ALTER PROCEDURE pr_ft_enforce_dml COMPILE;
+
+Procedure altered.
+
+SQL> 
+SQL> ALTER TRIGGER trg_ft_crop COMPILE;
+
+Trigger altered.
+
+SQL> 
+SQL> ALTER TRIGGER trg_ft_crop_prod COMPILE;
+
+Trigger altered.
+
+SQL> 
+SQL> ALTER TRIGGER trg_ft_fert_source COMPILE;
+
+Trigger altered.
+
+SQL> 
+SQL> ALTER TRIGGER trg_ft_household COMPILE;
+
+Trigger altered.
+
+SQL> 
+SQL> ALTER TRIGGER trg_ft_plot COMPILE;
+
+Trigger altered.
+
+SQL> 
+SQL> ALTER TRIGGER trg_ft_plot_fert COMPILE;
+
+Trigger altered.
+
+SQL> 
+SQL> PROMPT === FINAL PHASE VI OBJECT STATUS ===
+=== FINAL PHASE VI OBJECT STATUS ===
+SQL> 
+SQL> COLUMN OBJECT_NAME FORMAT A30
+SQL> COLUMN OBJECT_TYPE FORMAT A20
+SQL> COLUMN STATUS FORMAT A10
+SQL> 
+SQL> SELECT Object_Name, Object_Type, Status
+  2  FROM User_Objects
+  3  WHERE Object_Name IN (
+  4      'FN_FT_EFFECTIVE_DATE',
+  5      'FN_CHECK_DML_ACCESS',
+  6      'PR_FT_WRITE_AUDIT',
+  7      'PR_FT_ENFORCE_DML',
+  8      'PKG_FT_TEST_CLOCK'
+  9  )
+ 10  OR Object_Name LIKE 'TRG_FT_%'
+ 11  ORDER BY Object_Name, Object_Type;
+
+OBJECT_NAME                    OBJECT_TYPE          STATUS                                                                                            
+------------------------------ -------------------- ----------                                                                                        
+FN_CHECK_DML_ACCESS            FUNCTION             VALID                                                                                             
+FN_FT_EFFECTIVE_DATE           FUNCTION             VALID                                                                                             
+PKG_FT_TEST_CLOCK              PACKAGE              VALID                                                                                             
+PKG_FT_TEST_CLOCK              PACKAGE BODY         VALID                                                                                             
+PR_FT_ENFORCE_DML              PROCEDURE            VALID                                                                                             
+PR_FT_WRITE_AUDIT              PROCEDURE            VALID                                                                                             
+TRG_FT_CROP                    TRIGGER              VALID                                                                                             
+TRG_FT_CROP_PROD               TRIGGER              VALID                                                                                             
+TRG_FT_FERT_SOURCE             TRIGGER              VALID                                                                                             
+TRG_FT_HOUSEHOLD               TRIGGER              VALID                                                                                             
+TRG_FT_PLOT                    TRIGGER              VALID                                                                                             
+TRG_FT_PLOT_FERT               TRIGGER              VALID                                                                                             
+
+12 rows selected.
+
+SQL> 
+SQL> PROMPT === INVALID OBJECT COUNT ===
+=== INVALID OBJECT COUNT ===
+SQL> 
+SQL> SELECT COUNT(1) AS Invalid_Objects
+  2  FROM User_Objects
+  3  WHERE Status = 'INVALID';
+
+INVALID_OBJECTS                                                                                                                                       
+---------------                                                                                                                                       
+              0                                                                                                                                       
+
+SQL> 
+SQL> PROMPT === COMPILATION ERRORS ===
+=== COMPILATION ERRORS ===
+SQL> 
+SQL> SELECT COUNT(1) AS Compilation_Errors
+  2  FROM User_Errors
+  3  WHERE Attribute = 'ERROR';
+
+COMPILATION_ERRORS                                                                                                                                    
+------------------                                                                                                                                    
+                 0                                                                                                                                    
+
+SQL> 
+SQL> PROMPT === TRIGGER STATUS ===
+=== TRIGGER STATUS ===
+SQL> 
+SQL> COLUMN TRIGGER_NAME FORMAT A30
+SQL> COLUMN TABLE_NAME FORMAT A25
+SQL> 
+SQL> SELECT Trigger_Name, Table_Name, Status
+  2  FROM User_Triggers
+  3  WHERE Trigger_Name LIKE 'TRG_FT_%'
+  4  ORDER BY Table_Name;
+
+TRIGGER_NAME                   TABLE_NAME                STATUS                                                                                       
+------------------------------ ------------------------- ----------                                                                                   
+TRG_FT_CROP                    CROP                      ENABLED                                                                                      
+TRG_FT_CROP_PROD               CROP_PRODUCTION           ENABLED                                                                                      
+TRG_FT_FERT_SOURCE             FERTILIZER_SOURCE         ENABLED                                                                                      
+TRG_FT_HOUSEHOLD               HOUSEHOLD                 ENABLED                                                                                      
+TRG_FT_PLOT                    PLOT                      ENABLED                                                                                      
+TRG_FT_PLOT_FERT               PLOT_FERTILIZER           ENABLED                                                                                      
+
+6 rows selected.
+
+SQL> 
+SQL> SPOOL OFF

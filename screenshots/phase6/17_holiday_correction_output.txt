@@ -1,0 +1,23 @@
+SQL> 
+SQL> @"C:\Users\USER\Documents\PL & SQL Project\PHASE 6\plsql\triggers\11_observed_holiday.sql"
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                        
+------------------------------                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                    
+
+1 row merged.
+
+
+Commit complete.
+
+
+HOLIDAY_DATE    HOLIDAY_NAME                             ACCESS_STATUS          
+--------------- ---------------------------------------- ---------------        
+2027-01-01      New Year Day                             DENIED                 
+2027-01-02      Day after New Year                       DENIED                 
+2027-01-04      Day after New Year - Observed            DENIED                 
+
+Holiday calendar correction completed.
+SQL> 
+SQL> SPOOL OFF

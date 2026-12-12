@@ -1,0 +1,96 @@
+SQL> 
+SQL> @10_grant_privileges.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                              
+------------------------------                                                                                                                        
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                          
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+=== ROLE PRIVILEGE VERIFICATION ===
+
+GRANTEE                   TABLE_NAME                PRIVILEGE                                                                                         
+------------------------- ------------------------- ---------------                                                                                   
+FT_EMPLOYEE_ROLE          CROP                      DELETE                                                                                            
+FT_EMPLOYEE_ROLE          CROP                      INSERT                                                                                            
+FT_EMPLOYEE_ROLE          CROP                      SELECT                                                                                            
+FT_EMPLOYEE_ROLE          CROP                      UPDATE                                                                                            
+FT_EMPLOYEE_ROLE          CROP_PRODUCTION           DELETE                                                                                            
+FT_EMPLOYEE_ROLE          CROP_PRODUCTION           INSERT                                                                                            
+FT_EMPLOYEE_ROLE          CROP_PRODUCTION           SELECT                                                                                            
+FT_EMPLOYEE_ROLE          CROP_PRODUCTION           UPDATE                                                                                            
+FT_EMPLOYEE_ROLE          FERTILIZER_SOURCE         DELETE                                                                                            
+FT_EMPLOYEE_ROLE          FERTILIZER_SOURCE         INSERT                                                                                            
+FT_EMPLOYEE_ROLE          FERTILIZER_SOURCE         SELECT                                                                                            
+FT_EMPLOYEE_ROLE          FERTILIZER_SOURCE         UPDATE                                                                                            
+FT_EMPLOYEE_ROLE          HOUSEHOLD                 DELETE                                                                                            
+FT_EMPLOYEE_ROLE          HOUSEHOLD                 INSERT                                                                                            
+FT_EMPLOYEE_ROLE          HOUSEHOLD                 SELECT                                                                                            
+FT_EMPLOYEE_ROLE          HOUSEHOLD                 UPDATE                                                                                            
+FT_EMPLOYEE_ROLE          PLOT                      DELETE                                                                                            
+FT_EMPLOYEE_ROLE          PLOT                      INSERT                                                                                            
+FT_EMPLOYEE_ROLE          PLOT                      SELECT                                                                                            
+FT_EMPLOYEE_ROLE          PLOT                      UPDATE                                                                                            
+FT_EMPLOYEE_ROLE          PLOT_FERTILIZER           DELETE                                                                                            
+FT_EMPLOYEE_ROLE          PLOT_FERTILIZER           INSERT                                                                                            
+FT_EMPLOYEE_ROLE          PLOT_FERTILIZER           SELECT                                                                                            
+FT_EMPLOYEE_ROLE          PLOT_FERTILIZER           UPDATE                                                                                            
+FT_VIEWER_ROLE            CROP                      SELECT                                                                                            
+FT_VIEWER_ROLE            CROP_PRODUCTION           SELECT                                                                                            
+FT_VIEWER_ROLE            FERTILIZER_SOURCE         SELECT                                                                                            
+FT_VIEWER_ROLE            HOUSEHOLD                 SELECT                                                                                            
+FT_VIEWER_ROLE            PLOT                      SELECT                                                                                            
+FT_VIEWER_ROLE            PLOT_FERTILIZER           SELECT                                                                                            
+
+30 rows selected.
+
+=== PRIVILEGE TOTALS ===
+
+GRANTEE                   TOTAL_PRIVILEGES                                                                                                            
+------------------------- ----------------                                                                                                            
+FT_EMPLOYEE_ROLE                        24                                                                                                            
+FT_VIEWER_ROLE                           6                                                                                                            
+
+=== SENSITIVE OBJECT PRIVILEGES ===
+
+SENSITIVE_GRANTS                                                                                                                                      
+----------------                                                                                                                                      
+               0                                                                                                                                      
+
+=== ACCESS CONTROL FINISHED ===
+SQL> 
+SQL> SPOOL OFF

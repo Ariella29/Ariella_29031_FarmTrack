@@ -1,0 +1,34 @@
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                              
+------------------------------                                                                                                                        
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                          
+SQL> 
+SQL> COLUMN USERNAME FORMAT A25
+SQL> COLUMN ACCOUNT_STATUS FORMAT A15
+SQL> 
+SQL> SELECT Username, Account_Status
+  2  FROM DBA_Users
+  3  WHERE Username IN ('FT_EMPLOYEE', 'FT_VIEWER');
+
+USERNAME                  ACCOUNT_STATUS                                                                                                              
+------------------------- ---------------                                                                                                             
+FT_VIEWER                 OPEN                                                                                                                        
+FT_EMPLOYEE               OPEN                                                                                                                        
+
+SQL> 
+SQL> COLUMN GRANTEE FORMAT A25
+SQL> COLUMN GRANTED_ROLE FORMAT A25
+SQL> 
+SQL> SELECT Grantee, Granted_Role
+  2  FROM DBA_Role_Privs
+  3  WHERE Grantee IN ('FT_EMPLOYEE', 'FT_VIEWER');
+
+GRANTEE                   GRANTED_ROLE                                                                                                                
+------------------------- -------------------------                                                                                                   
+FT_VIEWER                 FT_VIEWER_ROLE                                                                                                              
+FT_EMPLOYEE               FT_EMPLOYEE_ROLE                                                                                                            
+
+SQL> 
+SQL> SPOOL OFF

@@ -1,0 +1,45 @@
+SQL> 
+SQL> @02_security_functions.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+
+Function created.
+
+No errors.
+
+Function created.
+
+No errors.
+
+Procedure created.
+
+No errors.
+=== SECURITY OBJECT VERIFICATION ===
+
+OBJECT_NAME                    OBJECT_TYPE     STATUS                                                                                                                                                   
+------------------------------ --------------- ----------                                                                                                                                               
+FN_CHECK_DML_ACCESS            FUNCTION        VALID                                                                                                                                                    
+FN_FT_EFFECTIVE_DATE           FUNCTION        VALID                                                                                                                                                    
+PR_FT_WRITE_AUDIT              PROCEDURE       VALID                                                                                                                                                    
+
+=== DATE RULE PRELIMINARY TESTS ===
+
+TEST_CASE                 RESULT                                                                                                                                                                        
+------------------------- ----------                                                                                                                                                                    
+Monday                    DENIED                                                                                                                                                                        
+Saturday                  ALLOWED                                                                                                                                                                       
+Sunday                    ALLOWED                                                                                                                                                                       
+Current date              ALLOWED                                                                                                                                                                       
+NULL date                 DENIED                                                                                                                                                                        
+
+=== COMPILATION ERRORS ===
+
+COMPILATION_ERRORS                                                                                                                                                                                      
+------------------                                                                                                                                                                                      
+                 0                                                                                                                                                                                      
+
+SQL> 
+SQL> SPOOL OFF

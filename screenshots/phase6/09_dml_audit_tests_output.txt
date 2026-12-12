@@ -1,0 +1,48 @@
+SQL> 
+SQL> @16_dml_audit_tests.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                              
+------------------------------                                                                                                                        
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                          
+=== WEEKDAY TESTS ===                                                                                                                                 
+Test date set to: 2026-12-14                                                                                                                          
+ORA-20060: FarmTrack access denied: DML prohibited Monday through Friday.                                                                             
+D01 Weekday INSERT: PASS                                                                                                                              
+ORA-20060: FarmTrack access denied: DML prohibited Monday through Friday.                                                                             
+D02 Weekday UPDATE: PASS                                                                                                                              
+ORA-20060: FarmTrack access denied: DML prohibited Monday through Friday.                                                                             
+D03 Weekday DELETE: PASS                                                                                                                              
+=== WEEKEND TESTS ===                                                                                                                                 
+Test date set to: 2026-12-13                                                                                                                          
+D04 Weekend INSERT: PASS                                                                                                                              
+D05 Weekend UPDATE: PASS                                                                                                                              
+FarmTrack INSERT: 1 row(s) affected.                                                                                                                  
+D06 Compound trigger weekend INSERT: PASS                                                                                                             
+FarmTrack DELETE: 1 row(s) affected.                                                                                                                  
+D07 Compound trigger weekend DELETE: PASS                                                                                                             
+FarmTrack DELETE: 0 row(s) affected.                                                                                                                  
+D08 Weekend DELETE: PASS                                                                                                                              
+=== HOLIDAY TESTS ===                                                                                                                                 
+Test date set to: 2027-01-02                                                                                                                          
+ORA-20060: FarmTrack access denied: DML prohibited on public holidays.                                                                                
+D09 Saturday holiday INSERT: PASS                                                                                                                     
+ORA-20060: FarmTrack access denied: DML prohibited on public holidays.                                                                                
+D10 Compound trigger holiday UPDATE: PASS                                                                                                             
+=== AUDIT PERSISTENCE TESTS ===                                                                                                                       
+Denied audit records: 5                                                                                                                               
+D11 Denied audit survives rollback: PASS                                                                                                              
+Allowed audit records: 9                                                                                                                              
+D12 Allowed audit survives rollback: PASS                                                                                                             
+D13 No test household remains: PASS                                                                                                                   
+Test date cleared. Real date restored.                                                                                                                
+=== FINAL TEST SUMMARY ===                                                                                                                            
+Passed: 13                                                                                                                                            
+Failed: 0                                                                                                                                             
+Total: 13                                                                                                                                             
+
+PL/SQL procedure successfully completed.
+
+=== DML TESTS FINISHED ===
+SQL> 
+SQL> SPOOL OFF

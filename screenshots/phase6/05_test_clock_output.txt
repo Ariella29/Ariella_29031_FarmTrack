@@ -1,0 +1,94 @@
+SQL> 
+SQL> @07_test_clock.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                              
+------------------------------                                                                                                                        
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                          
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+Function created.
+
+No errors.
+=== CONTROLLED DATE SIMULATION TEST ===
+Test date set to: 2026-12-14                                                                                                                          
+
+PL/SQL procedure successfully completed.
+
+
+EFFECTIVE_                                                                                                                                            
+----------                                                                                                                                            
+ACCESS_RESULT                                                                                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------
+2026-12-14                                                                                                                                            
+DENIED                                                                                                                                                
+                                                                                                                                                      
+
+Test date set to: 2026-12-13                                                                                                                          
+
+PL/SQL procedure successfully completed.
+
+
+EFFECTIVE_                                                                                                                                            
+----------                                                                                                                                            
+ACCESS_RESULT                                                                                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------
+2026-12-13                                                                                                                                            
+ALLOWED                                                                                                                                               
+                                                                                                                                                      
+
+Test date set to: 2027-01-02                                                                                                                          
+
+PL/SQL procedure successfully completed.
+
+
+EFFECTIVE_                                                                                                                                            
+----------                                                                                                                                            
+ACCESS_RESULT                                                                                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------
+2027-01-02                                                                                                                                            
+DENIED                                                                                                                                                
+                                                                                                                                                      
+
+Test date cleared. Real date restored.                                                                                                                
+
+PL/SQL procedure successfully completed.
+
+=== REAL DATE RESTORED ===
+
+EFFECTIVE_                                                                                                                                            
+----------                                                                                                                                            
+2026-12-12                                                                                                                                            
+
+=== OBJECT VALIDATION ===
+
+OBJECT_NAME                    OBJECT_TYPE          STATUS                                                                                            
+------------------------------ -------------------- ----------                                                                                        
+FN_FT_EFFECTIVE_DATE           FUNCTION             VALID                                                                                             
+PKG_FT_TEST_CLOCK              PACKAGE              VALID                                                                                             
+PKG_FT_TEST_CLOCK              PACKAGE BODY         VALID                                                                                             
+PR_FT_ENFORCE_DML              PROCEDURE            INVALID                                                                                           
+TRG_FT_CROP                    TRIGGER              INVALID                                                                                           
+TRG_FT_CROP_PROD               TRIGGER              INVALID                                                                                           
+TRG_FT_FERT_SOURCE             TRIGGER              INVALID                                                                                           
+TRG_FT_HOUSEHOLD               TRIGGER              INVALID                                                                                           
+TRG_FT_PLOT                    TRIGGER              INVALID                                                                                           
+TRG_FT_PLOT_FERT               TRIGGER              INVALID                                                                                           
+
+10 rows selected.
+
+
+COMPILATION_ERRORS                                                                                                                                    
+------------------                                                                                                                                    
+                 0                                                                                                                                    
+
+=== DATE SIMULATION INSTALLATION FINISHED ===
+SQL> 
+SQL> SPOOL OFF

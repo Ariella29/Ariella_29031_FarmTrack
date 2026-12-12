@@ -1,0 +1,48 @@
+SQL> 
+SQL> @02_audit_log_queries.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                                            
+------------------------------                                                                                                                                                      
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                        
+=== FARMTRACK AUDIT TRAIL ===
+
+   AUDITID DATABASE_USER    ATTEMPT_TIME           EFFECTIVE_DATE TABLE_NAME           OPERATION  RESULT                                                                            
+---------- ---------------- ---------------------- -------------- -------------------- ---------- ----------                                                                        
+         1 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-14     HOUSEHOLD            INSERT     DENIED                                                                            
+         2 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-14     HOUSEHOLD            UPDATE     DENIED                                                                            
+         3 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-14     HOUSEHOLD            DELETE     DENIED                                                                            
+         4 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     HOUSEHOLD            INSERT     ALLOWED                                                                           
+         5 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     HOUSEHOLD            UPDATE     ALLOWED                                                                           
+         6 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     PLOT                 INSERT     ALLOWED                                                                           
+         7 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     CROP_PRODUCTION      INSERT     ALLOWED                                                                           
+         8 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     CROP_PRODUCTION      DELETE     ALLOWED                                                                           
+         9 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     PLOT                 DELETE     ALLOWED                                                                           
+        10 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     CROP_PRODUCTION      DELETE     ALLOWED                                                                           
+        11 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     PLOT_FERTILIZER      DELETE     ALLOWED                                                                           
+        12 ARIELLA_ADMIN    2026-12-12 12:32:26    2026-12-13     HOUSEHOLD            DELETE     ALLOWED                                                                           
+        13 ARIELLA_ADMIN    2026-12-12 12:32:26    2027-01-02     HOUSEHOLD            INSERT     DENIED                                                                            
+        14 ARIELLA_ADMIN    2026-12-12 12:32:26    2027-01-02     CROP_PRODUCTION      UPDATE     DENIED                                                                            
+
+14 rows selected.
+
+=== AUDIT SUMMARY BY RESULT ===
+
+RESULT     TOTAL_ATTEMPTS                                                                                                                                                           
+---------- --------------                                                                                                                                                           
+ALLOWED                 9                                                                                                                                                           
+DENIED                  5                                                                                                                                                           
+
+=== DENIED OPERATIONS AND REASONS ===
+
+   AUDITID DATABASE_USER    TABLE_NAME           OPERATION  REASON                                                                                                                  
+---------- ---------------- -------------------- ---------- --------------------------------------------------                                                                      
+         1 ARIELLA_ADMIN    HOUSEHOLD            INSERT     DML prohibited Monday through Friday.                                                                                   
+         2 ARIELLA_ADMIN    HOUSEHOLD            UPDATE     DML prohibited Monday through Friday.                                                                                   
+         3 ARIELLA_ADMIN    HOUSEHOLD            DELETE     DML prohibited Monday through Friday.                                                                                   
+        13 ARIELLA_ADMIN    HOUSEHOLD            INSERT     DML prohibited on public holidays.                                                                                      
+        14 ARIELLA_ADMIN    CROP_PRODUCTION      UPDATE     DML prohibited on public holidays.                                                                                      
+
+=== AUDIT REPORT FINISHED ===
+SQL> 
+SQL> SPOOL OFF

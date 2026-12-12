@@ -1,0 +1,46 @@
+SQL> 
+SQL> @"C:\Users\USER\Documents\PL & SQL Project\PHASE 2\Ariella_29031_FarmTrack\trace\01_trace_insert.sql"
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                
+------------------------------                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                            
+
+Rollback complete.
+
+Test date set to: 2026-12-13                                                                                            
+
+PL/SQL procedure successfully completed.
+
+
+Session altered.
+
+
+Session altered.
+
+
+1 row created.
+
+
+INSERTED_RECORD                                                                                                         
+---------------                                                                                                         
+              1                                                                                                         
+
+
+Rollback complete.
+
+
+Session altered.
+
+Test date cleared. Real date restored.                                                                                  
+
+PL/SQL procedure successfully completed.
+
+
+REMAINING_RECORDS                                                                                                       
+-----------------                                                                                                       
+                0                                                                                                       
+
+TRANSACTION 1 TRACE COMPLETED
+SQL> 
+SQL> SPOOL OFF

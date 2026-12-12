@@ -1,0 +1,102 @@
+SQL> 
+SQL> @"C:\Users\USER\Documents\PL & SQL Project\PHASE 6\tests\18_phase6_final_validation.sql"
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                
+------------------------------                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                            
+=== DATABASE RECORD COUNTS ===
+
+TABLE_NAME                EXPECTED_COUNT ACTUAL_COUNT STATUS                                                            
+------------------------- -------------- ------------ ----------                                                        
+HOUSEHOLD                           3717         3717 PASS                                                              
+CROP                                  75           75 PASS                                                              
+FERTILIZER_SOURCE                      6            6 PASS                                                              
+PLOT                               32616        32616 PASS                                                              
+CROP_PRODUCTION                    74549        74549 PASS                                                              
+PLOT_FERTILIZER                    32616        32616 PASS                                                              
+
+6 rows selected.
+
+=== TRIGGER STATUS ===
+
+TRIGGER_NAME              TABLE_NAME             TRIGGER_TYPE           STATUS                                          
+------------------------- ---------------------- ---------------------- ----------                                      
+TRG_FT_CROP               CROP                   BEFORE STATEMENT       ENABLED                                         
+TRG_FT_CROP_PROD          CROP_PRODUCTION        COMPOUND               ENABLED                                         
+TRG_FT_FERT_SOURCE        FERTILIZER_SOURCE      BEFORE STATEMENT       ENABLED                                         
+TRG_FT_HOUSEHOLD          HOUSEHOLD              BEFORE STATEMENT       ENABLED                                         
+TRG_FT_PLOT               PLOT                   BEFORE STATEMENT       ENABLED                                         
+TRG_FT_PLOT_FERT          PLOT_FERTILIZER        BEFORE STATEMENT       ENABLED                                         
+
+6 rows selected.
+
+=== INVALID OBJECTS ===
+
+INVALID_OBJECTS                                                                                                         
+---------------                                                                                                         
+              0                                                                                                         
+
+=== COMPILATION ERRORS ===
+
+COMPILATION_ERRORS                                                                                                      
+------------------                                                                                                      
+                 0                                                                                                      
+
+=== REMAINING TEST RECORDS ===
+
+TEST_HOUSEHOLDS                                                                                                         
+---------------                                                                                                         
+              0                                                                                                         
+
+
+TEST_PLOTS                                                                                                              
+----------                                                                                                              
+         0                                                                                                              
+
+
+TEST_PRODUCTION                                                                                                         
+---------------                                                                                                         
+              0                                                                                                         
+
+=== AUDIT SUMMARY ===
+
+RESULT     TOTAL_ATTEMPTS                                                                                               
+---------- --------------                                                                                               
+ALLOWED                22                                                                                               
+DENIED                 10                                                                                               
+
+=== AUDIT BY DATABASE USER ===
+
+DATABASEUSER           RESULT       ATTEMPTS                                                                            
+---------------------- ---------- ----------                                                                            
+ARIELLA_ADMIN          ALLOWED            21                                                                            
+ARIELLA_ADMIN          DENIED             10                                                                            
+FT_EMPLOYEE            ALLOWED             1                                                                            
+
+=== ROLE PRIVILEGES ===
+
+GRANTEE                   PRIVILEGE_COUNT                                                                               
+------------------------- ---------------                                                                               
+FT_EMPLOYEE_ROLE                       24                                                                               
+FT_VIEWER_ROLE                          6                                                                               
+
+=== SENSITIVE OBJECT PROTECTION ===
+
+UNAUTHORIZED_GRANTS                                                                                                     
+-------------------                                                                                                     
+                  0                                                                                                     
+
+=== REAL DATE VERIFICATION ===
+Test date cleared. Real date restored.                                                                                  
+
+PL/SQL procedure successfully completed.
+
+
+EFFECTIVE_                                                                                                              
+----------                                                                                                              
+2026-12-12                                                                                                              
+
+=== FINAL VALIDATION COMPLETED ===
+SQL> 
+SQL> SPOOL OFF
