@@ -1,4 +1,4 @@
-# FarmTrack - Farming System Database
+﻿# FarmTrack - Farming System Database
 
 ## Student Information
 
@@ -74,6 +74,7 @@ The original raw dataset is not uploaded to this repository because of its file 
 - [Phase IV - Physical implementation](#phase-iv--tables-data-loading-and-validation)
 - [Phase V - PL/SQL development](#phase-v--plsql-development)
 - [Phase VI - Database security, auditing and performance](#phase-vi--database-security-auditing-and-performance)
+- [Phase VII - Innovation](#phase-vii--documentation-innovation-and-final-presentation)
 - [References](#references-apa)
 
 ## Project Progress
@@ -1634,6 +1635,198 @@ with zero invalid objects and zero compilation errors.
 
 ---
 
+
+---
+
+
+---
+
+
+# Phase VII - Documentation, Innovation and Final Presentation
+
+## 1. Innovation Overview
+
+The Smart Harvest Preservation and Waste Prevention
+System extends FarmTrack by monitoring harvested crops,
+estimated shelf life and preservation alerts.
+
+The system helps farmers identify produce requiring
+attention before its estimated expiry date.
+
+## 2. Tools and Technologies
+
+- Oracle Database 21c Express Edition
+- SQL and PL/SQL
+- Python 3.14.10
+- Streamlit 1.68.0
+- OracleDB 26.2.0
+- Pandas 3.1.2
+
+Oracle APEX was originally proposed. However, ORDS
+account-locking problems prevented successful access.
+Streamlit was selected as an alternative and connected
+directly to the existing FarmTrack Oracle database.
+
+## 3. Innovation Components
+
+| Component | Purpose |
+|---|---|
+| HARVEST | Stores harvest records |
+| HARVEST_ALERT | Stores preservation alerts |
+| fn_harvest_shelf_life | Calculates estimated shelf life |
+| pr_register_harvest | Validates and registers harvests |
+| vw_harvest_monitor | Displays expiry dates and statuses |
+| pr_generate_harvest_alerts | Generates alerts |
+| trg_ft_harvest | Enforces DML restrictions |
+| trg_ft_harvest_alert | Enforces alert DML restrictions |
+
+## 4. Application Features
+
+- Live Oracle database connection.
+- Harvest monitoring dashboard.
+- Harvest registration form.
+- Estimated expiry date calculation.
+- Harvest status classification.
+- Preservation alert generation.
+- Quantity and status summaries.
+
+## 5. Security Integration
+
+The innovation uses the existing Phase VI security
+procedures, triggers and audit mechanism.
+
+The restricted FT_APEX_APP account connects to the
+FarmTrack PDB without direct write privileges on
+the harvest tables.
+
+Application operations use parameterized PL/SQL
+procedure calls. Passwords are supplied through
+an environment variable.
+
+Weekday and public holiday restrictions remain
+enforced at database level.
+
+## 6. Final Database Verification
+
+| Original Table | Records |
+|---|---:|
+| HOUSEHOLD | 3,717 |
+| CROP | 75 |
+| FERTILIZER_SOURCE | 6 |
+| PLOT | 32,616 |
+| CROP_PRODUCTION | 74,549 |
+| PLOT_FERTILIZER | 32,616 |
+| Total | 143,579 |
+
+All original table counts remained unchanged.
+
+## 7. Innovation Results
+
+| Harvest Status | Records | Quantity (kg) |
+|---|---:|---:|
+| Fresh | 1 | 150 |
+| Warning | 2 | 210 |
+| Critical | 2 | 105 |
+| Expired | 1 | 80 |
+| Total | 6 | 545 |
+
+| Verification | Result |
+|---|---:|
+| Preservation alerts | 5 |
+| Invalid objects | 0 |
+| Compilation errors | 0 |
+
+These results were verified on 12 December 2026.
+
+The six harvest records are demonstration data.
+Shelf-life estimates are illustrative assumptions,
+not certified food safety recommendations.
+
+## 8. Testing
+
+Database tests verified shelf-life calculations,
+invalid storage rejection, negative quantity
+rejection and weekday and holiday restrictions.
+
+Repeated alert generation did not produce duplicate
+alerts for the same date and status.
+
+The Streamlit dashboard successfully displayed
+live Oracle data. End-to-end registration through
+the application remains to be verified.
+
+## 9. Data Pipeline
+
+![FarmTrack Data Pipeline](docs/pipeline/data_pipeline.png)
+
+The pipeline follows eight stages:
+
+1. Agricultural survey data collection.
+2. Data quality assessment and normalization.
+3. Oracle database setup.
+4. Data cleaning and loading.
+5. PL/SQL business logic and analytics.
+6. Security, triggers and auditing.
+7. Streamlit innovation.
+8. Final reports and preservation alerts.
+
+## 10. Challenges and Solutions
+
+| Challenge | Solution |
+|---|---|
+| Complex survey structure | Normalization and staging tables |
+| Repeated crop information | Separate crop production records |
+| Different measurement units | Avoided incompatible quantity totals |
+| SQLPlus blank-line errors | Enabled SQLBLANKLINES |
+| ORDS account-locking problems | Switched to Streamlit |
+| Application connection errors | Restricted account and environment variable |
+| Security requirements | Reused Phase VI triggers and audit procedures |
+
+## 11. Future Improvements
+
+- Validate shelf-life estimates through research.
+- Schedule automatic preservation alerts.
+- Introduce SMS and email notifications.
+- Add application user authentication.
+- Expand supported crop varieties.
+- Introduce historical waste reports.
+- Improve backup and recovery testing.
+
+## 12. Running the Innovation
+
+Complete the database setup, data loading,
+PL/SQL development and security phases first.
+
+Follow the installation and connection instructions
+in the detailed innovation documentation.
+
+[Innovation README](innovation/README.md)
+
+## 13. Deliverables
+
+- [Innovation documentation](innovation/README.md)
+- [Innovation SQL scripts](innovation/sql/)
+- [Streamlit source code](innovation/streamlit/)
+- [Innovation screenshots](innovation/screenshots/)
+- [Data pipeline](docs/pipeline/data_pipeline.png)
+- [Final presentation](docs/presentation/)
+
+## 14. Conclusion
+
+FarmTrack combines relational database design,
+agricultural survey data, PL/SQL programming,
+analytics and database security.
+
+The Smart Harvest innovation extends the system
+with interactive harvest monitoring and preservation
+alerts.
+
+Final verification confirmed that all 143,579
+original records were preserved, with zero invalid
+objects and zero compilation errors.
+
+---
+
 # References (APA)
 
 - Basir, M. S., Buckmaster, D., Raturi, A., & Zhang, Y. (2024). From pen and paper to digital precision: A comprehensive review of on-farm recordkeeping. *Precision Agriculture, 25*, 2643-2682. https://doi.org/10.1007/s11119-024-10172-7
@@ -1657,3 +1850,5 @@ with zero invalid objects and zero compilation errors.
 - Republic of Rwanda. (2022). Presidential Order of 19 October 2022 concerning public holidays, Article 28.
 
 - INSY 8311. (2026). Phase VI project instructions.
+
+
