@@ -1,0 +1,103 @@
+SQL> 
+SQL> @tests/16_final_validation.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== FINAL PL/SQL OBJECT STATUS =====
+
+OBJECT_NAME                         OBJECT_TYPE     STATUS                                                                                                      
+----------------------------------- --------------- ----------                                                                                                  
+FN_CROP_NAME                        FUNCTION        VALID                                                                                                       
+FN_PLOT_CROP_COUNT                  FUNCTION        VALID                                                                                                       
+FN_VALID_SEASON                     FUNCTION        VALID                                                                                                       
+PKG_FARMTRACK_REPORTING             PACKAGE         VALID                                                                                                       
+PKG_FARMTRACK_REPORTING             PACKAGE BODY    VALID                                                                                                       
+PR_ADD_CROP_PRODUCTION              PROCEDURE       VALID                                                                                                       
+PR_REGISTER_PLOT                    PROCEDURE       VALID                                                                                                       
+PR_UPDATE_PLOT_AREA                 PROCEDURE       VALID                                                                                                       
+
+8 rows selected.
+
+===== COMPILATION ERROR CHECK =====
+
+COMPILATION_ERRORS                                                                                                                                              
+------------------                                                                                                                                              
+                 0                                                                                                                                              
+
+===== ORIGINAL DATA PRESERVATION =====
+
+TABLE_NAME                EXPECTED_COUNT ACTUAL_COUNT TEST_STATUS                                                                                               
+------------------------- -------------- ------------ ------------                                                                                              
+HOUSEHOLD                           3717         3717 PASS                                                                                                      
+CROP                                  75           75 PASS                                                                                                      
+FERTILIZER_SOURCE                      6            6 PASS                                                                                                      
+PLOT                               32616        32616 PASS                                                                                                      
+CROP_PRODUCTION                    74549        74549 PASS                                                                                                      
+PLOT_FERTILIZER                    32616        32616 PASS                                                                                                      
+TOTAL                             143579       143579 PASS                                                                                                      
+
+7 rows selected.
+
+===== TEMPORARY TEST DATA CHECK =====
+
+REMAINING_TEST_HOUSEHOLDS                                                                                                                                       
+-------------------------                                                                                                                                       
+                        0                                                                                                                                       
+
+
+REMAINING_TEST_PLOTS                                                                                                                                            
+--------------------                                                                                                                                            
+                   0                                                                                                                                            
+
+
+REMAINING_TEST_PRODUCTION                                                                                                                                       
+-------------------------                                                                                                                                       
+                        0                                                                                                                                       
+
+===== REFERENTIAL INTEGRITY CHECK =====
+
+ORPHAN_PLOTS                                                                                                                                                    
+------------                                                                                                                                                    
+           0                                                                                                                                                    
+
+
+ORPHAN_PRODUCTION_PLOTS                                                                                                                                         
+-----------------------                                                                                                                                         
+                      0                                                                                                                                         
+
+
+ORPHAN_CROP_CODES                                                                                                                                               
+-----------------                                                                                                                                               
+                0                                                                                                                                               
+
+
+ORPHAN_FERTILIZER_PLOTS                                                                                                                                         
+-----------------------                                                                                                                                         
+                      0                                                                                                                                         
+
+
+ORPHAN_FERTILIZER_SOURCES                                                                                                                                       
+-------------------------                                                                                                                                       
+                        0                                                                                                                                       
+
+===== CONSTRAINT STATUS =====
+
+STATUS     VALIDATED     CONSTRAINT_COUNT                                                                                                                       
+---------- ------------- ----------------                                                                                                                       
+ENABLED    VALIDATED                   32                                                                                                                       
+
+===== FINAL OBJECT COUNT =====
+
+VALID_PLSQL_OBJECTS                                                                                                                                             
+-------------------                                                                                                                                             
+                  8                                                                                                                                             
+
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== END OF PHASE V DATABASE VALIDATION =====
+SQL> 
+SQL> SPOOL OFF

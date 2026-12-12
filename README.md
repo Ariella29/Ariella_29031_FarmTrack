@@ -1,4 +1,4 @@
-# FarmTrack – Farming System Database (`Ariella_29031_FarmTrack`)
+﻿# FarmTrack â€“ Farming System Database (`Ariella_29031_FarmTrack`)
 
 ## Student Information
 
@@ -7,7 +7,7 @@
 | Student Name | IRIZA NTAGANDA Ariella |
 | Student ID | 29031 |
 | Group | B |
-| Course | INSY 8311 – Database Development with PL/SQL |
+| Course | INSY 8311 â€“ Database Development with PL/SQL |
 | Institution | Adventist University of Central Africa (AUCA) |
 | Instructor | Eric Maniraguha |
 | Domain | Farming / Agriculture |
@@ -78,7 +78,7 @@ The original raw dataset is not uploaded to this repository because of its file 
 
 ---
 
-# Phase I – Business Process Documentation
+# Phase I â€“ Business Process Documentation
 
 ## 1. Phase Overview
 
@@ -147,7 +147,7 @@ The agricultural business problem, proposed objectives, business processes and i
 
 ---
 
-# Phase II – Logical Database Design and Normalization
+# Phase II â€“ Logical Database Design and Normalization
 
 ## 1. Phase Overview
 
@@ -287,7 +287,7 @@ Additional agricultural variables remain preserved in the original dataset for f
 
 ---
 
-# Phase III – Oracle Pluggable Database Creation
+# Phase III â€“ Oracle Pluggable Database Creation
 
 ## 1. Phase Overview
 
@@ -335,7 +335,7 @@ The administrator was assigned unlimited quotas on the data and index tablespace
 
 ## 5. Implementation Tasks
 
-### Task 1 – Pluggable Database Creation
+### Task 1 â€“ Pluggable Database Creation
 
 The FarmTrack PDB was created using the required naming convention, opened in READ WRITE mode and configured to preserve its open state after database restarts.
 
@@ -343,7 +343,7 @@ The FarmTrack PDB was created using the required naming convention, opened in RE
 
 *Figure III-1: Successful creation and verification of the FarmTrack PDB.*
 
-### Task 2 – Administrator Configuration
+### Task 2 â€“ Administrator Configuration
 
 The ARIELLA_ADMIN account was configured with the DBA role inside the FarmTrack PDB. A successful administrator connection was established and verified.
 
@@ -351,7 +351,7 @@ The ARIELLA_ADMIN account was configured with the DBA role inside the FarmTrack 
 
 *Figure III-2: Successful configuration of database administrator privileges.*
 
-### Task 3 – Tablespace Configuration
+### Task 3 â€“ Tablespace Configuration
 
 Three dedicated tablespaces were created for data storage, indexes and temporary operations.
 
@@ -361,7 +361,7 @@ Initial sizes, automatic extension increments, maximum sizes and administrator q
 
 *Figure III-3: Creation and verification of the FarmTrack tablespaces.*
 
-### Task 4 – Archive Logging
+### Task 4 â€“ Archive Logging
 
 The Oracle container database was initially operating in NOARCHIVELOG mode.
 
@@ -375,7 +375,7 @@ A local Fast Recovery Area with a maximum size of 5 GB was configured to support
 
 *Figure III-4: Successful activation of ARCHIVELOG mode.*
 
-### Task 5 – Oracle Enterprise Manager Express
+### Task 5 â€“ Oracle Enterprise Manager Express
 
 HTTPS port 5531 was configured using the last two digits of student ID 29031.
 
@@ -393,7 +393,7 @@ The FarmTrack database dashboard and tablespaces were accessed successfully.
 
 *Figure III-6: Verification of FarmTrack tablespaces using Enterprise Manager.*
 
-### Task 6 – Final Verification
+### Task 6 â€“ Final Verification
 
 SQL verification queries confirmed the PDB open mode, saved state, administrator account, DBA privileges, tablespace sizes, automatic extension settings, maximum sizes, storage quotas, archive logging mode and HTTPS port.
 
@@ -467,7 +467,7 @@ The database environment was prepared for the physical implementation of the Far
 
 ---
 
-# Phase IV – Tables, Data Loading and Validation
+# Phase IV â€“ Tables, Data Loading and Validation
 
 ## 1. Phase Overview
 
@@ -490,7 +490,7 @@ Real agricultural data from the Agriculture Household Survey 2024 was used to po
 - Import and clean real agricultural survey data.
 - Validate the accuracy and integrity of the loaded database.
 
-## 3. Task 1 – Physical Entity Relationship Diagram
+## 3. Task 1 â€“ Physical Entity Relationship Diagram
 
 The physical ERD extends the Phase II logical database design by including Oracle data types, primary keys, foreign keys, unique constraints, check constraints, relationship cardinalities and referential actions.
 
@@ -512,7 +512,7 @@ The implemented database contains six permanent relational tables.
 | PLOT | PLOT_FERTILIZER | One-to-zero-or-one |
 | FERTILIZER_SOURCE | PLOT_FERTILIZER | One-to-zero-or-many, with an optional source reference on the child |
 
-## 4. Task 2 – Table Design and Justification
+## 4. Task 2 â€“ Table Design and Justification
 
 | Table | Purpose | Primary Key |
 |---|---|---|
@@ -546,7 +546,7 @@ An additional composite UNIQUE constraint prevents duplicate crop entries for th
 
 [Updated Physical Data Dictionary](docs/design/data_dictionary.md)
 
-## 5. Task 3 – Table Creation and Constraints
+## 5. Task 3 â€“ Table Creation and Constraints
 
 All six permanent tables were created inside the FARMTRACK_DATA tablespace.
 
@@ -625,7 +625,7 @@ Temporary test records were rolled back after testing.
 
 *Figure IV-10: Final constraint validation and rollback of temporary test records.*
 
-## 6. Task 4 – Referential Integrity and Delete Rules
+## 6. Task 4 â€“ Referential Integrity and Delete Rules
 
 Referential integrity ensures that relationships between parent and child tables remain consistent.
 
@@ -690,7 +690,7 @@ Stable primary keys should generally remain unchanged. Where a key change is nec
 
 [Complete Referential Action Test Output](screenshots/phase4/09_cascade_tests_output.txt)
 
-## 7. Task 5 – Indexes and Performance Optimization
+## 7. Task 5 â€“ Indexes and Performance Optimization
 
 Indexes were implemented to improve agricultural searches, joins, filtering and reporting operations.
 
@@ -740,7 +740,7 @@ The estimated optimizer cost decreased from 172 to 41.
 
 Cost reduction:
 
-(172 - 41) / 172 × 100 = 76.16%
+(172 - 41) / 172 Ã— 100 = 76.16%
 
 The indexed execution plan therefore demonstrated an approximately 76.16% reduction in estimated optimizer cost.
 
@@ -752,7 +752,7 @@ This comparison uses controlled execution plans rather than a historical measure
 
 [Execution Plan Comparison Output](screenshots/phase4/11_index_performance_output.txt)
 
-## 8. Task 6 – Database Views
+## 8. Task 6 â€“ Database Views
 
 Three views were created to simplify agricultural reporting and provide controlled access to database information.
 
@@ -784,7 +784,7 @@ All three views were successfully created, validated and queried.
 
 [Final View Query Results](screenshots/phase4/10_validation_output.txt)
 
-## 9. Task 7 – Raw Data Staging
+## 9. Task 7 â€“ Raw Data Staging
 
 The original Agriculture Household Survey dataset was processed using Python and pandas.
 
@@ -820,7 +820,7 @@ The original dataset remained unchanged throughout the extraction and import pro
 
 [SQL*Loader Execution Log](screenshots/phase4/05_sqlldr_output.log)
 
-## 10. Task 8 – Data Cleaning and Transformation
+## 10. Task 8 â€“ Data Cleaning and Transformation
 
 Data cleaning was performed inside Oracle before loading the permanent relational tables.
 
@@ -868,7 +868,7 @@ No invalid plot, fertilizer or crop production records were detected during the 
 
 [Detailed Data Cleaning Documentation](docs/design/data_loading.md)
 
-## 11. Task 9 – Permanent Data Loading
+## 11. Task 9 â€“ Permanent Data Loading
 
 Data was inserted into the permanent relational tables in parent-to-child dependency order to preserve referential integrity.
 
@@ -901,7 +901,7 @@ The original dataset contained 32,616 plot-level records. Transforming repeating
 
 [Permanent Data Loading Output](screenshots/phase4/07_load_output.txt)
 
-## 12. Task 10 – Final Database Validation
+## 12. Task 10 â€“ Final Database Validation
 
 Final validation was performed to confirm data accuracy, record reconciliation, referential integrity and database object validity.
 
@@ -1194,9 +1194,141 @@ The implemented database provides a functional foundation for subsequent PL/SQL 
 
 ---
 
+
+---
+
+## Phase V - PL/SQL Development
+
+**Status: Completed**
+
+**Completion date:** 12 December 2026
+
+Phase V extends the FarmTrack database with reusable
+PL/SQL business logic, agricultural reporting,
+analytical window functions, exception handling,
+and transaction management.
+
+### PL/SQL Components
+
+| Component | Quantity | Status |
+|---|---:|---|
+| Stored functions | 3 | VALID |
+| Stored procedures | 3 | VALID |
+| Package specification | 1 | VALID |
+| Package body | 1 | VALID |
+| Window function analyses | 3 | Successful |
+| Compilation errors | 0 | PASS |
+
+### Stored Functions
+
+- FN_VALID_SEASON: validates agricultural season codes.
+- FN_CROP_NAME: retrieves crop names using crop codes.
+- FN_PLOT_CROP_COUNT: calculates production record counts for a plot.
+
+### Stored Procedures
+
+- PR_REGISTER_PLOT: registers agricultural plots.
+- PR_ADD_CROP_PRODUCTION: records crop production.
+- PR_UPDATE_PLOT_AREA: updates plot area and returns the previous value.
+
+The procedures demonstrate IN, OUT and IN OUT parameters.
+
+### Package Development
+
+PKG_FARMTRACK_REPORTING groups related agricultural
+reporting operations into a reusable package.
+
+The package demonstrates:
+
+- Package specification and body.
+- Public and private subprograms.
+- Explicit cursor processing.
+- BULK COLLECT with a batch limit of 500.
+- Centralized season validation.
+- Predefined and user-defined exception handling.
+
+Bulk processing successfully processed 74,549 crop
+production records across 151 batches.
+
+### Analytical Window Functions
+
+| Analysis | SQL window function |
+|---|---|
+| Crop ranking by season | DENSE_RANK |
+| Seasonal production comparison | LAG |
+| Cumulative production records | SUM OVER |
+
+| Season | Production records | Highest-ranked crop |
+|---|---:|---|
+| A | 37,254 | Maize |
+| B | 35,249 | Cassava |
+| C | 2,046 | Sweet potato |
+| **Total** | **74,549** | |
+
+Season A and Season B account for 97.26% of all
+production records.
+
+These analyses measure production record frequency,
+not physical harvest volume or yield.
+
+### Testing Results
+
+| Test category | Passed | Failed |
+|---|---:|---:|
+| Function tests | 15 | 0 |
+| Procedure tests | 21 | 0 |
+| Transaction tests | 9 | 0 |
+| Package tests | 9 | 0 |
+| **Total** | **54** | **0** |
+
+All 54 planned tests passed, achieving a 100% success rate.
+
+### Transaction Management
+
+The implementation demonstrates COMMIT, ROLLBACK,
+and SAVEPOINT to maintain transactional consistency.
+
+Temporary test records were removed after testing.
+The original crop production count remained 74,549.
+
+### Final Database Validation
+
+| Verification | Result |
+|---|---:|
+| Valid PL/SQL objects | 8 |
+| Compilation errors | 0 |
+| Original database records accounted for | 143,579 |
+| Remaining temporary test records | 0 |
+| Orphan records | 0 |
+| Enabled and validated constraints | 32 |
+
+All six original database table counts matched the
+expected Phase IV record counts.
+
+### Phase V Deliverables
+
+- [Detailed PL/SQL documentation](plsql/README.md)
+- [Stored functions](plsql/functions/)
+- [Stored procedures](plsql/procedures/)
+- [Package specification and body](plsql/packages/)
+- [Analytical SQL scripts](plsql/analytics/)
+- [Testing scripts](tests/)
+- [Screenshots and execution logs](screenshots/phase5/)
+
+### Phase V Conclusion
+
+Phase V successfully implements reusable business
+logic and agricultural reporting within the FarmTrack
+Oracle database. The implementation passed all planned
+tests and final database integrity checks.
+
+Detailed testing limitations are documented in the
+Phase V README.
+
+
 # References (APA)
 
-- Basir, M. S., Buckmaster, D., Raturi, A., & Zhang, Y. (2024). From pen and paper to digital precision: A comprehensive review of on-farm recordkeeping. *Precision Agriculture, 25*, 2643–2682. https://doi.org/10.1007/s11119-024-10172-7
+- Basir, M. S., Buckmaster, D., Raturi, A., & Zhang, Y. (2024). From pen and paper to digital precision: A comprehensive review of on-farm recordkeeping. *Precision Agriculture, 25*, 2643â€“2682. https://doi.org/10.1007/s11119-024-10172-7
 
 - Farmbrite. (n.d.). *Farm management software for your whole farm*. https://www.farmbrite.com/
 
@@ -1206,4 +1338,5 @@ The implemented database provides a functional foundation for subsequent PL/SQL 
 
 - Oracle. (2026). *Oracle Database PL/SQL language reference (19c)*. https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/
 
-- Tummers, J., Kassahun, A., & Tekinerdogan, B. (2019). Obstacles and features of Farm Management Information Systems: A systematic literature review. *Computers and Electronics in Agriculture, 157*, 189–204. https://doi.org/10.1016/j.compag.2018.12.044
+- Tummers, J., Kassahun, A., & Tekinerdogan, B. (2019). Obstacles and features of Farm Management Information Systems: A systematic literature review. *Computers and Electronics in Agriculture, 157*, 189â€“204. https://doi.org/10.1016/j.compag.2018.12.044
+

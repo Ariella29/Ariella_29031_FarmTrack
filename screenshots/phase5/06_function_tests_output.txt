@@ -1,0 +1,40 @@
+SQL> 
+SQL> @tests/12_function_tests.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== SEASON VALIDATION TESTS =====                                                                                                                             
+PASS | F01 Normal season | Expected: 1 | Actual: 1                                                                                                              
+PASS | F02 Lower boundary | Expected: 1 | Actual: 1                                                                                                             
+PASS | F03 Upper boundary | Expected: 1 | Actual: 1                                                                                                             
+PASS | F04 Invalid season | Expected: 0 | Actual: 0                                                                                                             
+PASS | F05 NULL season | Expected: 0 | Actual: 0                                                                                                                
+PASS | F06 Fractional season | Expected: 0 | Actual: 0                                                                                                          
+===== CROP LOOKUP TESTS =====                                                                                                                                   
+PASS | F07 Maize lookup | Expected: Maize | Actual: Maize                                                                                                       
+PASS | F08 Lowest existing crop code | Expected: Maize | Actual: Maize                                                                                          
+PASS | F09 NULL crop code | Expected: -20012 | Actual: -20012                                                                                                   
+PASS | F10 Missing crop code | Expected: -20013 | Actual: -20013                                                                                                
+===== PLOT CROP COUNT TESTS =====                                                                                                                               
+PASS | F11 Empty plot boundary | Expected: 0 | Actual: 0                                                                                                        
+PASS | F12 Normal crop count | Expected: 1 | Actual: 1                                                                                                          
+PASS | F13 Missing plot | Expected: -20017 | Actual: -20017                                                                                                     
+PASS | F14 Invalid plot season | Expected: -20016 | Actual: -20016                                                                                              
+PASS | F15 Test data rollback | Expected: 0 | Actual: 0                                                                                                         
+==============================                                                                                                                                  
+FUNCTION TEST SUMMARY                                                                                                                                           
+Passed: 15                                                                                                                                                      
+Failed: 0                                                                                                                                                       
+Total:  15                                                                                                                                                      
+==============================                                                                                                                                  
+
+PL/SQL procedure successfully completed.
+
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+SQL> 
+SQL> SPOOL OFF

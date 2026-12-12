@@ -1,0 +1,286 @@
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> @plsql/packages/07_pkg_farmtrack_spec.sql
+SQL> -- Student: IRIZA NTAGANDA Ariella
+SQL> -- Student ID: 29031
+SQL> -- Group: B
+SQL> -- Project: FarmTrack - Farming System Database
+SQL> -- Phase V: Package 07 - Specification
+SQL> 
+SQL> SET SERVEROUTPUT ON
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE OR REPLACE PACKAGE pkg_farmtrack_reporting
+  2  IS
+  3  	 PROCEDURE pr_season_crop_report (
+  4  	     p_season IN plot.Season%TYPE
+  5  	 );
+  6  
+  7  	 PROCEDURE pr_bulk_crop_report (
+  8  	     p_season IN plot.Season%TYPE,
+  9  	     p_total_records OUT NUMBER
+ 10  	 );
+ 11  END pkg_farmtrack_reporting;
+ 12  /
+
+Package created.
+
+SQL> 
+SQL> SHOW ERRORS PACKAGE pkg_farmtrack_reporting
+No errors.
+SQL> 
+SQL> @plsql/packages/08_pkg_farmtrack_body.sql
+SQL> -- Student: IRIZA NTAGANDA Ariella
+SQL> -- Student ID: 29031
+SQL> -- Group: B
+SQL> -- Project: FarmTrack - Farming System Database
+SQL> -- Phase V: Package 08 - Body, explicit cursor and bulk processing
+SQL> 
+SQL> SET SERVEROUTPUT ON
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE OR REPLACE PACKAGE BODY pkg_farmtrack_reporting
+  2  IS
+  3  	 c_batch_size CONSTANT PLS_INTEGER := 500;
+  4  
+  5  	 e_invalid_season EXCEPTION;
+  6  
+  7  	 PRAGMA EXCEPTION_INIT(e_invalid_season, -20040);
+  8  
+  9  	 -- Private validation procedure.
+ 10  	 PROCEDURE pr_validate_report_season (
+ 11  	     p_season IN plot.Season%TYPE
+ 12  	 )
+ 13  	 IS
+ 14  	     e_invalid_input EXCEPTION;
+ 15  	 BEGIN
+ 16  	     IF fn_valid_season(p_season) = 0 THEN
+ 17  		 RAISE e_invalid_input;
+ 18  	     END IF;
+ 19  
+ 20  	 EXCEPTION
+ 21  	     WHEN e_invalid_input THEN
+ 22  		 RAISE_APPLICATION_ERROR(
+ 23  		     -20040, 'Report season must be 1, 2 or 3.'
+ 24  		 );
+ 25  	     WHEN OTHERS THEN
+ 26  		 RAISE_APPLICATION_ERROR(
+ 27  		     -20041, 'Report validation failed: ' || SQLERRM
+ 28  		 );
+ 29  	 END pr_validate_report_season;
+ 30  
+ 31  
+ 32  	 -- Public procedure using an explicit cursor.
+ 33  	 PROCEDURE pr_season_crop_report (
+ 34  	     p_season IN plot.Season%TYPE
+ 35  	 )
+ 36  	 IS
+ 37  	     CURSOR cur_season_crops IS
+ 38  		 SELECT c.CropCode,
+ 39  			c.CropName,
+ 40  			COUNT(1) AS ProductionRecords
+ 41  		 FROM crop_production cp
+ 42  		 JOIN crop c
+ 43  		   ON c.CropCode = cp.CropCode
+ 44  		 WHERE cp.Season = p_season
+ 45  		 GROUP BY c.CropCode, c.CropName
+ 46  		 ORDER BY COUNT(1) DESC, c.CropCode;
+ 47  
+ 48  	     r_crop cur_season_crops%ROWTYPE;
+ 49  	     v_total_records NUMBER := 0;
+ 50  	     v_crop_types NUMBER := 0;
+ 51  	 BEGIN
+ 52  	     pr_validate_report_season(p_season);
+ 53  
+ 54  	     DBMS_OUTPUT.PUT_LINE(
+ 55  		 'CROP REPORT FOR SEASON ' || p_season
+ 56  	     );
+ 57  
+ 58  	     DBMS_OUTPUT.PUT_LINE(
+ 59  		 RPAD('CROP NAME', 35) || 'PRODUCTION RECORDS'
+ 60  	     );
+ 61  
+ 62  	     OPEN cur_season_crops;
+ 63  
+ 64  	     LOOP
+ 65  		 FETCH cur_season_crops INTO r_crop;
+ 66  
+ 67  		 EXIT WHEN cur_season_crops%NOTFOUND;
+ 68  
+ 69  		 DBMS_OUTPUT.PUT_LINE(
+ 70  		     RPAD(r_crop.CropName, 35) ||
+ 71  		     r_crop.ProductionRecords
+ 72  		 );
+ 73  
+ 74  		 v_total_records :=
+ 75  		     v_total_records + r_crop.ProductionRecords;
+ 76  
+ 77  		 v_crop_types := v_crop_types + 1;
+ 78  	     END LOOP;
+ 79  
+ 80  	     CLOSE cur_season_crops;
+ 81  
+ 82  	     IF v_crop_types = 0 THEN
+ 83  		 DBMS_OUTPUT.PUT_LINE('No matching crop records.');
+ 84  	     END IF;
+ 85  
+ 86  	     DBMS_OUTPUT.PUT_LINE(
+ 87  		 'Distinct crop types: ' || v_crop_types
+ 88  	     );
+ 89  
+ 90  	     DBMS_OUTPUT.PUT_LINE(
+ 91  		 'Total production records: ' || v_total_records
+ 92  	     );
+ 93  
+ 94  	 EXCEPTION
+ 95  	     WHEN e_invalid_season THEN
+ 96  		 RAISE;
+ 97  	     WHEN OTHERS THEN
+ 98  		 IF cur_season_crops%ISOPEN THEN
+ 99  		     CLOSE cur_season_crops;
+100  		 END IF;
+101  
+102  		 RAISE_APPLICATION_ERROR(
+103  		     -20042, 'Season crop report failed: ' || SQLERRM
+104  		 );
+105  	 END pr_season_crop_report;
+106  
+107  
+108  	 -- Public procedure using BULK COLLECT.
+109  	 PROCEDURE pr_bulk_crop_report (
+110  	     p_season IN plot.Season%TYPE,
+111  	     p_total_records OUT NUMBER
+112  	 )
+113  	 IS
+114  	     CURSOR cur_bulk_crops IS
+115  		 SELECT ProductionID, CropCode
+116  		 FROM crop_production
+117  		 WHERE Season = p_season
+118  		 ORDER BY ProductionID;
+119  
+120  	     TYPE t_crop_list IS TABLE OF
+121  		 cur_bulk_crops%ROWTYPE;
+122  
+123  	     l_crops t_crop_list;
+124  
+125  	     v_batches NUMBER := 0;
+126  	     v_total_records NUMBER := 0;
+127  	 BEGIN
+128  	     pr_validate_report_season(p_season);
+129  
+130  	     OPEN cur_bulk_crops;
+131  
+132  	     LOOP
+133  		 FETCH cur_bulk_crops
+134  		 BULK COLLECT INTO l_crops
+135  		 LIMIT c_batch_size;
+136  
+137  		 EXIT WHEN l_crops.COUNT = 0;
+138  
+139  		 v_batches := v_batches + 1;
+140  
+141  		 v_total_records :=
+142  		     v_total_records + l_crops.COUNT;
+143  	     END LOOP;
+144  
+145  	     CLOSE cur_bulk_crops;
+146  
+147  	     p_total_records := v_total_records;
+148  
+149  	     DBMS_OUTPUT.PUT_LINE(
+150  		 'BULK CROP REPORT FOR SEASON ' || p_season
+151  	     );
+152  
+153  	     DBMS_OUTPUT.PUT_LINE(
+154  		 'Maximum batch size: ' || c_batch_size
+155  	     );
+156  
+157  	     DBMS_OUTPUT.PUT_LINE(
+158  		 'Batches processed: ' || v_batches
+159  	     );
+160  
+161  	     DBMS_OUTPUT.PUT_LINE(
+162  		 'Total records processed: ' || p_total_records
+163  	     );
+164  
+165  	     IF p_total_records = 0 THEN
+166  		 DBMS_OUTPUT.PUT_LINE('No matching crop records.');
+167  	     END IF;
+168  
+169  	 EXCEPTION
+170  	     WHEN e_invalid_season THEN
+171  		 RAISE;
+172  	     WHEN OTHERS THEN
+173  		 IF cur_bulk_crops%ISOPEN THEN
+174  		     CLOSE cur_bulk_crops;
+175  		 END IF;
+176  
+177  		 RAISE_APPLICATION_ERROR(
+178  		     -20043, 'Bulk crop report failed: ' || SQLERRM
+179  		 );
+180  	 END pr_bulk_crop_report;
+181  
+182  END pkg_farmtrack_reporting;
+183  /
+
+Package body created.
+
+SQL> 
+SQL> SHOW ERRORS PACKAGE BODY pkg_farmtrack_reporting
+No errors.
+SQL> 
+SQL> PROMPT ===== PACKAGE COMPILATION STATUS =====
+===== PACKAGE COMPILATION STATUS =====
+SQL> 
+SQL> COLUMN object_name FORMAT A35
+SQL> COLUMN object_type FORMAT A15
+SQL> COLUMN status FORMAT A10
+SQL> 
+SQL> SELECT object_name, object_type, status
+  2  FROM user_objects
+  3  WHERE object_name = 'PKG_FARMTRACK_REPORTING'
+  4  ORDER BY object_type;
+
+OBJECT_NAME                         OBJECT_TYPE     STATUS                                                                                                                                              
+----------------------------------- --------------- ----------                                                                                                                                          
+PKG_FARMTRACK_REPORTING             PACKAGE         VALID                                                                                                                                               
+PKG_FARMTRACK_REPORTING             PACKAGE BODY    VALID                                                                                                                                               
+
+SQL> 
+SQL> PROMPT ===== PACKAGE COMPILATION ERRORS =====
+===== PACKAGE COMPILATION ERRORS =====
+SQL> 
+SQL> SELECT name, type, line, position, text
+  2  FROM user_errors
+  3  WHERE name = 'PKG_FARMTRACK_REPORTING'
+  4  ORDER BY type, sequence;
+
+no rows selected
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> SPOOL OFF

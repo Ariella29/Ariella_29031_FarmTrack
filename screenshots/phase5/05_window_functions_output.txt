@@ -1,0 +1,73 @@
+SQL> 
+SQL> @plsql/analytics/09_crop_ranking.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== TOP FIVE CROP RANKS PER SEASON =====
+
+SEASON_NAM  CROP_CODE CROP_NAME                      PRODUCTION_RECORDS  CROP_RANK                                                                              
+---------- ---------- ------------------------------ ------------------ ----------                                                                              
+Season A          101 Maize                                        6582          1                                                                              
+Season A          106 Bush bean                                    4148          2                                                                              
+Season A          305 Cassava                                      4049          3                                                                              
+Season A          107 Climbing bean                                3404          4                                                                              
+Season A          111 Sweet potato                                 3273          5                                                                              
+Season B          305 Cassava                                      4541          1                                                                              
+Season B          111 Sweet potato                                 3873          2                                                                              
+Season B          301 Cooking banana                               3406          3                                                                              
+Season B          303 Banana for beer                              3321          4                                                                              
+Season B          107 Climbing bean                                3267          5                                                                              
+Season C          111 Sweet potato                                  731          1                                                                              
+Season C          110 Irish potato                                  251          2                                                                              
+Season C          106 Bush bean                                     246          3                                                                              
+Season C          115 Tomato                                        161          4                                                                              
+Season C          101 Maize                                          89          5                                                                              
+
+15 rows selected.
+
+SQL> 
+SQL> @plsql/analytics/10_seasonal_comparison.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== SEASONAL PRODUCTION RECORD COMPARISON =====
+
+SEASON_NAM PRODUCTION_RECORDS PREVIOUS_RECORDS RECORD_DIFFERENCE CHANGE_PCT                                                                                     
+---------- ------------------ ---------------- ----------------- ----------                                                                                     
+Season A                37254                                                                                                                                   
+Season B                35249            37254             -2005      -5.38                                                                                     
+Season C                 2046            35249            -33203     -94.20                                                                                     
+
+SQL> 
+SQL> @plsql/analytics/11_cumulative_production.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== CUMULATIVE PRODUCTION RECORDS =====
+
+SEASON_NAM PRODUCTION_RECORDS CUMULATIVE_RECORDS SEASON_SHARE_PCT CUMULATIVE_PCT                                                                                
+---------- ------------------ ------------------ ---------------- --------------                                                                                
+Season A                37254              37254            49.97          49.97                                                                                
+Season B                35249              72503            47.28          97.26                                                                                
+Season C                 2046              74549             2.74         100.00                                                                                
+
+===== INDEPENDENT TOTAL VERIFICATION =====
+
+TOTAL_PRODUCTION_RECORDS                                                                                                                                        
+------------------------                                                                                                                                        
+                   74549                                                                                                                                        
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+SQL> 
+SQL> SPOOL OFF

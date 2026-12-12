@@ -1,0 +1,39 @@
+SQL> 
+SQL> @tests/14_transaction_tests.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== SAVEPOINT AND FAILED TRANSACTION =====                                                                                                                    
+PASS | T01 Plot exists before rollback | Expected: 1 | Actual: 1                                                                                                
+Expected exception: ORA-20028: Harvest quantity cannot be negative.                                                                                             
+PASS | T02 Invalid crop operation rejected | Expected: -20028 | Actual: -20028                                                                                  
+PASS | T03 Plot removed by savepoint rollback | Expected: 0 | Actual: 0                                                                                         
+PASS | T04 Earlier household retained | Expected: 1 | Actual: 1                                                                                                 
+===== FULL ROLLBACK =====                                                                                                                                       
+PASS | T05 Household removed by full rollback | Expected: 0 | Actual: 0                                                                                         
+===== SUCCESSFUL COMMIT =====                                                                                                                                   
+Successful transaction committed.                                                                                                                               
+PASS | T06 Committed plot survives rollback | Expected: 1 | Actual: 1                                                                                           
+PASS | T07 Committed production survives rollback | Expected: 1 | Actual: 1                                                                                     
+===== CLEANUP AND DATA INTEGRITY =====                                                                                                                          
+PASS | T08 Committed test data removed | Expected: 0 | Actual: 0                                                                                                
+PASS | T09 Original production count preserved | Expected: 74549 | Actual: 74549                                                                                
+Original count: 74549                                                                                                                                           
+Final count:    74549                                                                                                                                           
+==============================                                                                                                                                  
+TRANSACTION TEST SUMMARY                                                                                                                                        
+Passed: 9                                                                                                                                                       
+Failed: 0                                                                                                                                                       
+Total:  9                                                                                                                                                       
+==============================                                                                                                                                  
+
+PL/SQL procedure successfully completed.
+
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+SQL> 
+SQL> SPOOL OFF

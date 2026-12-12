@@ -1,0 +1,243 @@
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> @plsql/functions/01_fn_valid_season.sql
+SQL> -- Student: IRIZA NTAGANDA Ariella
+SQL> -- Student ID: 29031
+SQL> -- Group: B
+SQL> -- Project: FarmTrack - Farming System Database
+SQL> -- Phase V: Function 01 - Season validation
+SQL> 
+SQL> SET SERVEROUTPUT ON
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE OR REPLACE FUNCTION fn_valid_season (
+  2  	 p_season IN plot.Season%TYPE
+  3  ) RETURN NUMBER
+  4  IS
+  5  	 c_season_a CONSTANT NUMBER := 1;
+  6  	 c_season_b CONSTANT NUMBER := 2;
+  7  	 c_season_c CONSTANT NUMBER := 3;
+  8  	 e_invalid_season EXCEPTION;
+  9  BEGIN
+ 10  	 IF p_season IS NULL OR
+ 11  	    p_season NOT IN (c_season_a, c_season_b, c_season_c)
+ 12  	 THEN
+ 13  	     RAISE e_invalid_season;
+ 14  	 END IF;
+ 15  
+ 16  	 RETURN 1;
+ 17  
+ 18  EXCEPTION
+ 19  	 WHEN e_invalid_season THEN
+ 20  	     RETURN 0;
+ 21  	 WHEN VALUE_ERROR THEN
+ 22  	     RAISE_APPLICATION_ERROR(
+ 23  		 -20010, 'Invalid season data type.'
+ 24  	     );
+ 25  	 WHEN OTHERS THEN
+ 26  	     RAISE_APPLICATION_ERROR(
+ 27  		 -20011, 'Season validation failed: ' || SQLERRM
+ 28  	     );
+ 29  END fn_valid_season;
+ 30  /
+
+Function created.
+
+SQL> 
+SQL> SHOW ERRORS FUNCTION fn_valid_season
+No errors.
+SQL> 
+SQL> @plsql/functions/02_fn_crop_name.sql
+SQL> -- Student: IRIZA NTAGANDA Ariella
+SQL> -- Student ID: 29031
+SQL> -- Group: B
+SQL> -- Project: FarmTrack - Farming System Database
+SQL> -- Phase V: Function 02 - Crop name lookup
+SQL> 
+SQL> SET SERVEROUTPUT ON
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE OR REPLACE FUNCTION fn_crop_name (
+  2  	 p_crop_code IN crop.CropCode%TYPE
+  3  ) RETURN VARCHAR2
+  4  IS
+  5  	 v_crop_name crop.CropName%TYPE;
+  6  	 e_invalid_crop_code EXCEPTION;
+  7  BEGIN
+  8  	 IF p_crop_code IS NULL OR
+  9  	    p_crop_code <= 0 OR
+ 10  	    p_crop_code <> TRUNC(p_crop_code)
+ 11  	 THEN
+ 12  	     RAISE e_invalid_crop_code;
+ 13  	 END IF;
+ 14  
+ 15  	 SELECT CropName
+ 16  	 INTO v_crop_name
+ 17  	 FROM crop
+ 18  	 WHERE CropCode = p_crop_code;
+ 19  
+ 20  	 RETURN v_crop_name;
+ 21  
+ 22  EXCEPTION
+ 23  	 WHEN e_invalid_crop_code THEN
+ 24  	     RAISE_APPLICATION_ERROR(
+ 25  		 -20012, 'Enter a valid positive integer crop code.'
+ 26  	     );
+ 27  	 WHEN NO_DATA_FOUND THEN
+ 28  	     RAISE_APPLICATION_ERROR(
+ 29  		 -20013, 'The specified crop classification does not exist.'
+ 30  	     );
+ 31  	 WHEN TOO_MANY_ROWS THEN
+ 32  	     RAISE_APPLICATION_ERROR(
+ 33  		 -20014, 'Multiple crop classifications were found.'
+ 34  	     );
+ 35  	 WHEN OTHERS THEN
+ 36  	     RAISE_APPLICATION_ERROR(
+ 37  		 -20015, 'Crop lookup failed: ' || SQLERRM
+ 38  	     );
+ 39  END fn_crop_name;
+ 40  /
+
+Function created.
+
+SQL> 
+SQL> SHOW ERRORS FUNCTION fn_crop_name
+No errors.
+SQL> 
+SQL> @plsql/functions/03_fn_plot_crop_count.sql
+SQL> -- Student: IRIZA NTAGANDA Ariella
+SQL> -- Student ID: 29031
+SQL> -- Group: B
+SQL> -- Project: FarmTrack - Farming System Database
+SQL> -- Phase V: Function 03 - Plot crop count
+SQL> 
+SQL> SET SERVEROUTPUT ON
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE OR REPLACE FUNCTION fn_plot_crop_count (
+  2  	 p_household_id IN plot.HouseholdID%TYPE,
+  3  	 p_season	IN plot.Season%TYPE,
+  4  	 p_plot_number	IN plot.PlotNumber%TYPE
+  5  ) RETURN NUMBER
+  6  IS
+  7  	 r_plot plot%ROWTYPE;
+  8  	 v_crop_count NUMBER;
+  9  	 e_invalid_plot EXCEPTION;
+ 10  BEGIN
+ 11  	 IF TRIM(p_household_id) IS NULL OR
+ 12  	    fn_valid_season(p_season) = 0 OR
+ 13  	    p_plot_number IS NULL OR
+ 14  	    p_plot_number <= 0 OR
+ 15  	    p_plot_number <> TRUNC(p_plot_number)
+ 16  	 THEN
+ 17  	     RAISE e_invalid_plot;
+ 18  	 END IF;
+ 19  
+ 20  	 SELECT HouseholdID, Season, PlotNumber, PlotArea
+ 21  	 INTO r_plot
+ 22  	 FROM plot
+ 23  	 WHERE HouseholdID = p_household_id
+ 24  	   AND Season = p_season
+ 25  	   AND PlotNumber = p_plot_number;
+ 26  
+ 27  	 SELECT COUNT(1)
+ 28  	 INTO v_crop_count
+ 29  	 FROM crop_production
+ 30  	 WHERE HouseholdID = p_household_id
+ 31  	   AND Season = p_season
+ 32  	   AND PlotNumber = p_plot_number;
+ 33  
+ 34  	 RETURN v_crop_count;
+ 35  
+ 36  EXCEPTION
+ 37  	 WHEN e_invalid_plot THEN
+ 38  	     RAISE_APPLICATION_ERROR(
+ 39  		 -20016, 'Invalid agricultural plot identification.'
+ 40  	     );
+ 41  	 WHEN NO_DATA_FOUND THEN
+ 42  	     RAISE_APPLICATION_ERROR(
+ 43  		 -20017, 'The specified agricultural plot does not exist.'
+ 44  	     );
+ 45  	 WHEN TOO_MANY_ROWS THEN
+ 46  	     RAISE_APPLICATION_ERROR(
+ 47  		 -20018, 'Multiple matching agricultural plots were found.'
+ 48  	     );
+ 49  	 WHEN OTHERS THEN
+ 50  	     RAISE_APPLICATION_ERROR(
+ 51  		 -20019, 'Crop count calculation failed: ' || SQLERRM
+ 52  	     );
+ 53  END fn_plot_crop_count;
+ 54  /
+
+Function created.
+
+SQL> 
+SQL> SHOW ERRORS FUNCTION fn_plot_crop_count
+No errors.
+SQL> 
+SQL> PROMPT ===== FUNCTION COMPILATION STATUS =====
+===== FUNCTION COMPILATION STATUS =====
+SQL> 
+SQL> SELECT object_name, object_type, status
+  2  FROM user_objects
+  3  WHERE object_name IN (
+  4      'FN_VALID_SEASON',
+  5      'FN_CROP_NAME',
+  6      'FN_PLOT_CROP_COUNT'
+  7  )
+  8  ORDER BY object_name;
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS                                         
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------                                        
+FN_CROP_NAME                                                                                                                     FUNCTION                VALID                                          
+FN_PLOT_CROP_COUNT                                                                                                               FUNCTION                VALID                                          
+FN_VALID_SEASON                                                                                                                  FUNCTION                VALID                                          
+
+SQL> 
+SQL> PROMPT ===== COMPILATION ERRORS =====
+===== COMPILATION ERRORS =====
+SQL> 
+SQL> SELECT name, type, line, position, text
+  2  FROM user_errors
+  3  WHERE name IN (
+  4      'FN_VALID_SEASON',
+  5      'FN_CROP_NAME',
+  6      'FN_PLOT_CROP_COUNT'
+  7  )
+  8  ORDER BY name, sequence;
+
+no rows selected
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> SPOOL OFF

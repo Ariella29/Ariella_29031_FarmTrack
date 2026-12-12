@@ -1,0 +1,402 @@
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> @plsql/procedures/04_pr_register_plot.sql
+SQL> -- Student: IRIZA NTAGANDA Ariella
+SQL> -- Student ID: 29031
+SQL> -- Group: B
+SQL> -- Project: FarmTrack - Farming System Database
+SQL> -- Phase V: Procedure 04 - Register agricultural plot
+SQL> 
+SQL> SET SERVEROUTPUT ON
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE OR REPLACE PROCEDURE pr_register_plot (
+  2  	 p_household_id IN plot.HouseholdID%TYPE,
+  3  	 p_season	IN plot.Season%TYPE,
+  4  	 p_plot_number	IN plot.PlotNumber%TYPE,
+  5  	 p_plot_area	IN plot.PlotArea%TYPE,
+  6  	 p_status	OUT VARCHAR2
+  7  )
+  8  IS
+  9  	 v_household_id household.HouseholdID%TYPE;
+ 10  
+ 11  	 e_invalid_season EXCEPTION;
+ 12  	 e_invalid_plot EXCEPTION;
+ 13  	 e_invalid_area EXCEPTION;
+ 14  	 e_missing_parent EXCEPTION;
+ 15  
+ 16  	 PRAGMA EXCEPTION_INIT(e_missing_parent, -2291);
+ 17  BEGIN
+ 18  	 IF fn_valid_season(p_season) = 0 THEN
+ 19  	     RAISE e_invalid_season;
+ 20  	 END IF;
+ 21  
+ 22  	 IF TRIM(p_household_id) IS NULL OR
+ 23  	    p_plot_number IS NULL OR
+ 24  	    p_plot_number <= 0 OR
+ 25  	    p_plot_number <> TRUNC(p_plot_number)
+ 26  	 THEN
+ 27  	     RAISE e_invalid_plot;
+ 28  	 END IF;
+ 29  
+ 30  	 IF p_plot_area IS NULL OR p_plot_area < 0 THEN
+ 31  	     RAISE e_invalid_area;
+ 32  	 END IF;
+ 33  
+ 34  	 SELECT HouseholdID
+ 35  	 INTO v_household_id
+ 36  	 FROM household
+ 37  	 WHERE HouseholdID = p_household_id;
+ 38  
+ 39  	 INSERT INTO plot (
+ 40  	     HouseholdID,
+ 41  	     Season,
+ 42  	     PlotNumber,
+ 43  	     PlotArea
+ 44  	 )
+ 45  	 VALUES (
+ 46  	     v_household_id,
+ 47  	     p_season,
+ 48  	     p_plot_number,
+ 49  	     p_plot_area
+ 50  	 );
+ 51  
+ 52  	 p_status := 'Plot registered successfully.';
+ 53  
+ 54  	 -- Transaction control belongs to the caller.
+ 55  
+ 56  EXCEPTION
+ 57  	 WHEN e_invalid_season THEN
+ 58  	     RAISE_APPLICATION_ERROR(
+ 59  		 -20020, 'Season must be 1, 2 or 3.'
+ 60  	     );
+ 61  	 WHEN e_invalid_plot THEN
+ 62  	     RAISE_APPLICATION_ERROR(
+ 63  		 -20021, 'Enter a valid household and positive integer plot number.'
+ 64  	     );
+ 65  	 WHEN e_invalid_area THEN
+ 66  	     RAISE_APPLICATION_ERROR(
+ 67  		 -20022, 'Plot area must be nonnegative and not NULL.'
+ 68  	     );
+ 69  	 WHEN NO_DATA_FOUND OR e_missing_parent THEN
+ 70  	     RAISE_APPLICATION_ERROR(
+ 71  		 -20023, 'The specified agricultural household does not exist.'
+ 72  	     );
+ 73  	 WHEN DUP_VAL_ON_INDEX THEN
+ 74  	     RAISE_APPLICATION_ERROR(
+ 75  		 -20024, 'The agricultural plot already exists.'
+ 76  	     );
+ 77  	 WHEN OTHERS THEN
+ 78  	     RAISE_APPLICATION_ERROR(
+ 79  		 -20025, 'Plot registration failed: ' || SQLERRM
+ 80  	     );
+ 81  END pr_register_plot;
+ 82  /
+
+Procedure created.
+
+SQL> 
+SQL> SHOW ERRORS PROCEDURE pr_register_plot
+No errors.
+SQL> 
+SQL> @plsql/procedures/05_pr_add_crop_production.sql
+SQL> -- Student: IRIZA NTAGANDA Ariella
+SQL> -- Student ID: 29031
+SQL> -- Group: B
+SQL> -- Project: FarmTrack - Farming System Database
+SQL> -- Phase V: Procedure 05 - Add crop production
+SQL> 
+SQL> SET SERVEROUTPUT ON
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE OR REPLACE PROCEDURE pr_add_crop_production (
+  2  	 p_household_id IN crop_production.HouseholdID%TYPE,
+  3  	 p_season	IN crop_production.Season%TYPE,
+  4  	 p_plot_number	IN crop_production.PlotNumber%TYPE,
+  5  	 p_crop_entry	IN crop_production.CropEntryNumber%TYPE,
+  6  	 p_crop_code	IN crop_production.CropCode%TYPE,
+  7  	 p_sowing_code	IN crop_production.SowingPeriodCode%TYPE,
+  8  	 p_harvest_qty	IN crop_production.TotalHarvestQuantity%TYPE,
+  9  	 p_production_id OUT crop_production.ProductionID%TYPE
+ 10  )
+ 11  IS
+ 12  	 c_min_entry CONSTANT NUMBER := 1;
+ 13  	 c_max_entry CONSTANT NUMBER := 7;
+ 14  	 c_min_sowing CONSTANT NUMBER := 1;
+ 15  	 c_max_sowing CONSTANT NUMBER := 26;
+ 16  
+ 17  	 v_plot_number plot.PlotNumber%TYPE;
+ 18  	 v_crop_code crop.CropCode%TYPE;
+ 19  
+ 20  	 e_invalid_plot EXCEPTION;
+ 21  	 e_invalid_entry EXCEPTION;
+ 22  	 e_invalid_harvest EXCEPTION;
+ 23  	 e_invalid_sowing EXCEPTION;
+ 24  	 e_invalid_crop EXCEPTION;
+ 25  	 e_missing_parent EXCEPTION;
+ 26  
+ 27  	 PRAGMA EXCEPTION_INIT(e_missing_parent, -2291);
+ 28  BEGIN
+ 29  	 IF TRIM(p_household_id) IS NULL OR
+ 30  	    fn_valid_season(p_season) = 0 OR
+ 31  	    p_plot_number IS NULL OR
+ 32  	    p_plot_number <= 0 OR
+ 33  	    p_plot_number <> TRUNC(p_plot_number)
+ 34  	 THEN
+ 35  	     RAISE e_invalid_plot;
+ 36  	 END IF;
+ 37  
+ 38  	 IF p_crop_entry IS NULL OR
+ 39  	    p_crop_entry NOT BETWEEN c_min_entry AND c_max_entry OR
+ 40  	    p_crop_entry <> TRUNC(p_crop_entry)
+ 41  	 THEN
+ 42  	     RAISE e_invalid_entry;
+ 43  	 END IF;
+ 44  
+ 45  	 IF p_harvest_qty < 0 THEN
+ 46  	     RAISE e_invalid_harvest;
+ 47  	 END IF;
+ 48  
+ 49  	 IF p_sowing_code IS NOT NULL AND
+ 50  	    (p_sowing_code NOT BETWEEN c_min_sowing AND c_max_sowing OR
+ 51  	     p_sowing_code <> TRUNC(p_sowing_code))
+ 52  	 THEN
+ 53  	     RAISE e_invalid_sowing;
+ 54  	 END IF;
+ 55  
+ 56  	 IF p_crop_code IS NULL OR
+ 57  	    p_crop_code <= 0 OR
+ 58  	    p_crop_code <> TRUNC(p_crop_code)
+ 59  	 THEN
+ 60  	     RAISE e_invalid_crop;
+ 61  	 END IF;
+ 62  
+ 63  	 SELECT PlotNumber
+ 64  	 INTO v_plot_number
+ 65  	 FROM plot
+ 66  	 WHERE HouseholdID = p_household_id
+ 67  	   AND Season = p_season
+ 68  	   AND PlotNumber = p_plot_number;
+ 69  
+ 70  	 SELECT CropCode
+ 71  	 INTO v_crop_code
+ 72  	 FROM crop
+ 73  	 WHERE CropCode = p_crop_code;
+ 74  
+ 75  	 INSERT INTO crop_production (
+ 76  	     HouseholdID,
+ 77  	     Season,
+ 78  	     PlotNumber,
+ 79  	     CropEntryNumber,
+ 80  	     CropCode,
+ 81  	     SowingPeriodCode,
+ 82  	     TotalHarvestQuantity
+ 83  	 )
+ 84  	 VALUES (
+ 85  	     p_household_id,
+ 86  	     p_season,
+ 87  	     v_plot_number,
+ 88  	     p_crop_entry,
+ 89  	     v_crop_code,
+ 90  	     p_sowing_code,
+ 91  	     p_harvest_qty
+ 92  	 )
+ 93  	 RETURNING ProductionID INTO p_production_id;
+ 94  
+ 95  	 -- Transaction control belongs to the caller.
+ 96  
+ 97  EXCEPTION
+ 98  	 WHEN e_invalid_plot THEN
+ 99  	     RAISE_APPLICATION_ERROR(
+100  		 -20026, 'Invalid agricultural plot identification.'
+101  	     );
+102  	 WHEN e_invalid_entry THEN
+103  	     RAISE_APPLICATION_ERROR(
+104  		 -20027, 'Crop entry number must be an integer from 1 to 7.'
+105  	     );
+106  	 WHEN e_invalid_harvest THEN
+107  	     RAISE_APPLICATION_ERROR(
+108  		 -20028, 'Harvest quantity cannot be negative.'
+109  	     );
+110  	 WHEN e_invalid_sowing THEN
+111  	     RAISE_APPLICATION_ERROR(
+112  		 -20029, 'Sowing period must be NULL or an integer from 1 to 26.'
+113  	     );
+114  	 WHEN e_invalid_crop THEN
+115  	     RAISE_APPLICATION_ERROR(
+116  		 -20030, 'Enter a valid positive integer crop code.'
+117  	     );
+118  	 WHEN NO_DATA_FOUND OR e_missing_parent THEN
+119  	     RAISE_APPLICATION_ERROR(
+120  		 -20031, 'The specified plot or crop classification does not exist.'
+121  	     );
+122  	 WHEN DUP_VAL_ON_INDEX THEN
+123  	     RAISE_APPLICATION_ERROR(
+124  		 -20032, 'This crop entry already exists for the selected plot.'
+125  	     );
+126  	 WHEN OTHERS THEN
+127  	     RAISE_APPLICATION_ERROR(
+128  		 -20033, 'Crop production registration failed: ' || SQLERRM
+129  	     );
+130  END pr_add_crop_production;
+131  /
+
+Procedure created.
+
+SQL> 
+SQL> SHOW ERRORS PROCEDURE pr_add_crop_production
+No errors.
+SQL> 
+SQL> @plsql/procedures/06_pr_update_plot_area.sql
+SQL> -- Student: IRIZA NTAGANDA Ariella
+SQL> -- Student ID: 29031
+SQL> -- Group: B
+SQL> -- Project: FarmTrack - Farming System Database
+SQL> -- Phase V: Procedure 06 - Update plot area
+SQL> 
+SQL> SET SERVEROUTPUT ON
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> CREATE OR REPLACE PROCEDURE pr_update_plot_area (
+  2  	 p_household_id IN plot.HouseholdID%TYPE,
+  3  	 p_season	IN plot.Season%TYPE,
+  4  	 p_plot_number	IN plot.PlotNumber%TYPE,
+  5  	 p_plot_area	IN OUT plot.PlotArea%TYPE
+  6  )
+  7  IS
+  8  	 v_old_area plot.PlotArea%TYPE;
+  9  	 v_new_area plot.PlotArea%TYPE;
+ 10  
+ 11  	 e_invalid_area EXCEPTION;
+ 12  	 e_invalid_plot EXCEPTION;
+ 13  BEGIN
+ 14  	 IF TRIM(p_household_id) IS NULL OR
+ 15  	    fn_valid_season(p_season) = 0 OR
+ 16  	    p_plot_number IS NULL OR
+ 17  	    p_plot_number <= 0 OR
+ 18  	    p_plot_number <> TRUNC(p_plot_number)
+ 19  	 THEN
+ 20  	     RAISE e_invalid_plot;
+ 21  	 END IF;
+ 22  
+ 23  	 IF p_plot_area IS NULL OR p_plot_area < 0 THEN
+ 24  	     RAISE e_invalid_area;
+ 25  	 END IF;
+ 26  
+ 27  	 v_new_area := p_plot_area;
+ 28  
+ 29  	 SELECT PlotArea
+ 30  	 INTO v_old_area
+ 31  	 FROM plot
+ 32  	 WHERE HouseholdID = p_household_id
+ 33  	   AND Season = p_season
+ 34  	   AND PlotNumber = p_plot_number
+ 35  	 FOR UPDATE;
+ 36  
+ 37  	 UPDATE plot
+ 38  	 SET PlotArea = v_new_area
+ 39  	 WHERE HouseholdID = p_household_id
+ 40  	   AND Season = p_season
+ 41  	   AND PlotNumber = p_plot_number;
+ 42  
+ 43  	 -- Return the previous area through the IN OUT parameter.
+ 44  	 p_plot_area := v_old_area;
+ 45  
+ 46  	 -- Transaction control belongs to the caller.
+ 47  
+ 48  EXCEPTION
+ 49  	 WHEN e_invalid_plot THEN
+ 50  	     RAISE_APPLICATION_ERROR(
+ 51  		 -20034, 'Invalid agricultural plot identification.'
+ 52  	     );
+ 53  	 WHEN e_invalid_area THEN
+ 54  	     RAISE_APPLICATION_ERROR(
+ 55  		 -20035, 'Plot area cannot be negative or NULL.'
+ 56  	     );
+ 57  	 WHEN NO_DATA_FOUND THEN
+ 58  	     RAISE_APPLICATION_ERROR(
+ 59  		 -20036, 'The specified agricultural plot does not exist.'
+ 60  	     );
+ 61  	 WHEN OTHERS THEN
+ 62  	     RAISE_APPLICATION_ERROR(
+ 63  		 -20037, 'Plot area update failed: ' || SQLERRM
+ 64  	     );
+ 65  END pr_update_plot_area;
+ 66  /
+
+Procedure created.
+
+SQL> 
+SQL> SHOW ERRORS PROCEDURE pr_update_plot_area
+No errors.
+SQL> 
+SQL> PROMPT ===== PROCEDURE COMPILATION STATUS =====
+===== PROCEDURE COMPILATION STATUS =====
+SQL> 
+SQL> COLUMN object_name FORMAT A35
+SQL> COLUMN object_type FORMAT A15
+SQL> COLUMN status FORMAT A10
+SQL> 
+SQL> SELECT object_name, object_type, status
+  2  FROM user_objects
+  3  WHERE object_name IN (
+  4      'PR_REGISTER_PLOT',
+  5      'PR_ADD_CROP_PRODUCTION',
+  6      'PR_UPDATE_PLOT_AREA'
+  7  )
+  8  ORDER BY object_name;
+
+OBJECT_NAME                         OBJECT_TYPE     STATUS                                                                                                                                              
+----------------------------------- --------------- ----------                                                                                                                                          
+PR_ADD_CROP_PRODUCTION              PROCEDURE       VALID                                                                                                                                               
+PR_REGISTER_PLOT                    PROCEDURE       VALID                                                                                                                                               
+PR_UPDATE_PLOT_AREA                 PROCEDURE       VALID                                                                                                                                               
+
+SQL> 
+SQL> PROMPT ===== COMPILATION ERRORS =====
+===== COMPILATION ERRORS =====
+SQL> 
+SQL> SELECT name, type, line, position, text
+  2  FROM user_errors
+  3  WHERE name IN (
+  4      'PR_REGISTER_PLOT',
+  5      'PR_ADD_CROP_PRODUCTION',
+  6      'PR_UPDATE_PLOT_AREA'
+  7  )
+  8  ORDER BY name, sequence;
+
+no rows selected
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> SPOOL OFF

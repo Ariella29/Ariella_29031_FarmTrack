@@ -1,0 +1,153 @@
+SQL> 
+SQL> @tests/15_package_tests.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== EXPLICIT CURSOR TESTS =====                                                                                                                               
+CROP REPORT FOR SEASON 2                                                                                                                                        
+CROP NAME                          PRODUCTION RECORDS                                                                                                           
+Cassava                            4541                                                                                                                         
+Sweet potato                       3873                                                                                                                         
+Cooking banana                     3406                                                                                                                         
+Banana for beer                    3321                                                                                                                         
+Climbing bean                      3267                                                                                                                         
+Dessert banana                     3191                                                                                                                         
+Bush bean                          3110                                                                                                                         
+Maize                              2346                                                                                                                         
+Sorghum                            1877                                                                                                                         
+Taro                               1256                                                                                                                         
+Soybean                            905                                                                                                                          
+Irish potato                       805                                                                                                                          
+Coffee                             790                                                                                                                          
+Groundnut                          505                                                                                                                          
+Pea                                287                                                                                                                          
+Wheat                              237                                                                                                                          
+Paddy rice                         231                                                                                                                          
+Sun flower                         186                                                                                                                          
+Eggplant                           150                                                                                                                          
+Napia grass for fodder             139                                                                                                                          
+Sugar cane                         131                                                                                                                          
+Tomato                             123                                                                                                                          
+Cabbage                            88                                                                                                                           
+Carrot                             50                                                                                                                           
+Amaranth                           36                                                                                                                           
+Onion                              35                                                                                                                           
+Tree tomato                        35                                                                                                                           
+Pineapple                          28                                                                                                                           
+Pyrethrum                          25                                                                                                                           
+Pepper                             24                                                                                                                           
+Chia seeds                         23                                                                                                                           
+Napia grass                        22                                                                                                                           
+Pumpkin                            20                                                                                                                           
+Garlic                             17                                                                                                                           
+Avocado                            15                                                                                                                           
+Passion fruits                     15                                                                                                                           
+Yams                               14                                                                                                                           
+French beans                       14                                                                                                                           
+Orange                             14                                                                                                                           
+Sweet pepper                       13                                                                                                                           
+Macadamia                          11                                                                                                                           
+Millet                             10                                                                                                                           
+Small red bean                     9                                                                                                                            
+Mango                              5                                                                                                                            
+Maize for fodder                   5                                                                                                                            
+Other fodder crop (specify).       5                                                                                                                            
+Mulberry                           4                                                                                                                            
+Mandoline                          4                                                                                                                            
+Tripsacum                          4                                                                                                                            
+Papaya                             3                                                                                                                            
+Other pulse(specify)               2                                                                                                                            
+Cauliflower                        2                                                                                                                            
+Beet root                          2                                                                                                                            
+Leek                               2                                                                                                                            
+Tobacco                            2                                                                                                                            
+Setaria                            2                                                                                                                            
+Other cereal(specify)              1                                                                                                                            
+Other seasonal vegetables(specify) 1                                                                                                                            
+Cucumber                           1                                                                                                                            
+Other seasonal crops(specify).     1                                                                                                                            
+Lemongrass                         1                                                                                                                            
+Jatropha                           1                                                                                                                            
+Lemon                              1                                                                                                                            
+Guava                              1                                                                                                                            
+Goosebery                          1                                                                                                                            
+Other fruits (specify).            1                                                                                                                            
+Desmodium                          1                                                                                                                            
+Mucuna                             1                                                                                                                            
+Distinct crop types: 68                                                                                                                                         
+Total production records: 35249                                                                                                                                 
+PASS | K01 Normal season report | Expected: 1 | Actual: 1                                                                                                       
+CROP REPORT FOR SEASON 3                                                                                                                                        
+CROP NAME                          PRODUCTION RECORDS                                                                                                           
+Sweet potato                       731                                                                                                                          
+Irish potato                       251                                                                                                                          
+Bush bean                          246                                                                                                                          
+Tomato                             161                                                                                                                          
+Maize                              89                                                                                                                           
+Amaranth                           74                                                                                                                           
+Cabbage                            72                                                                                                                           
+Eggplant                           57                                                                                                                           
+Taro                               44                                                                                                                           
+Pea                                42                                                                                                                           
+Carrot                             40                                                                                                                           
+Cassava                            38                                                                                                                           
+Soybean                            37                                                                                                                           
+Onion                              33                                                                                                                           
+Banana for beer                    20                                                                                                                           
+Climbing bean                      17                                                                                                                           
+Groundnut                          17                                                                                                                           
+French beans                       16                                                                                                                           
+Sweet pepper                       10                                                                                                                           
+Pepper                             9                                                                                                                            
+Cooking banana                     9                                                                                                                            
+Dessert banana                     7                                                                                                                            
+Garlic                             6                                                                                                                            
+Sugar cane                         4                                                                                                                            
+Small red bean                     3                                                                                                                            
+Leek                               3                                                                                                                            
+Other seasonal vegetables(specify) 2                                                                                                                            
+Beet root                          2                                                                                                                            
+Letus                              2                                                                                                                            
+Cucumber                           2                                                                                                                            
+Sorghum                            1                                                                                                                            
+Tree tomato                        1                                                                                                                            
+Distinct crop types: 32                                                                                                                                         
+Total production records: 2046                                                                                                                                  
+PASS | K02 Boundary season report | Expected: 1 | Actual: 1                                                                                                     
+PASS | K03 Invalid report season | Expected: -20040 | Actual: -20040                                                                                            
+PASS | K04 NULL report season | Expected: -20040 | Actual: -20040                                                                                               
+===== BULK COLLECT TESTS =====                                                                                                                                  
+BULK CROP REPORT FOR SEASON 1                                                                                                                                   
+Maximum batch size: 500                                                                                                                                         
+Batches processed: 75                                                                                                                                           
+Total records processed: 37254                                                                                                                                  
+PASS | K05 Bulk count season 1 | Expected: 37254 | Actual: 37254                                                                                                
+BULK CROP REPORT FOR SEASON 2                                                                                                                                   
+Maximum batch size: 500                                                                                                                                         
+Batches processed: 71                                                                                                                                           
+Total records processed: 35249                                                                                                                                  
+PASS | K06 Bulk count season 2 | Expected: 35249 | Actual: 35249                                                                                                
+BULK CROP REPORT FOR SEASON 3                                                                                                                                   
+Maximum batch size: 500                                                                                                                                         
+Batches processed: 5                                                                                                                                            
+Total records processed: 2046                                                                                                                                   
+PASS | K07 Bulk count season 3 | Expected: 2046 | Actual: 2046                                                                                                  
+PASS | K08 Invalid bulk season | Expected: -20040 | Actual: -20040                                                                                              
+PASS | K09 NULL bulk season | Expected: -20040 | Actual: -20040                                                                                                 
+==============================                                                                                                                                  
+PACKAGE TEST SUMMARY                                                                                                                                            
+Passed: 9                                                                                                                                                       
+Failed: 0                                                                                                                                                       
+Total:  9                                                                                                                                                       
+==============================                                                                                                                                  
+
+PL/SQL procedure successfully completed.
+
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+SQL> 
+SQL> SPOOL OFF

@@ -1,0 +1,46 @@
+SQL> 
+SQL> @tests/13_procedure_tests.sql
+USER is "ARIELLA_ADMIN"
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+===== REGISTER PLOT TESTS =====                                                                                                                                 
+PASS | P01 Normal plot registration | Expected: Plot registered successfully. | Actual: Plot registered successfully.                                           
+PASS | P02 Stored plot area | Expected: 100 | Actual: 100                                                                                                       
+PASS | P03 Zero area and season boundary | Expected: 0 | Actual: 0                                                                                              
+PASS | P04 Invalid season | Expected: -20020 | Actual: -20020                                                                                                   
+PASS | P05 Negative area | Expected: -20022 | Actual: -20022                                                                                                    
+PASS | P06 Duplicate plot | Expected: -20024 | Actual: -20024                                                                                                   
+PASS | P07 Missing household | Expected: -20023 | Actual: -20023                                                                                                
+===== CROP PRODUCTION TESTS =====                                                                                                                               
+PASS | P08 Normal production and generated ID | Expected: 1 | Actual: 1                                                                                         
+PASS | P09 Upper boundaries and zero harvest | Expected: 1 | Actual: 1                                                                                          
+PASS | P10 Nullable agricultural values | Expected: 1 | Actual: 1                                                                                               
+PASS | P11 Invalid entry | Expected: -20027 | Actual: -20027                                                                                                    
+PASS | P12 Negative harvest | Expected: -20028 | Actual: -20028                                                                                                 
+PASS | P13 Invalid sowing period | Expected: -20029 | Actual: -20029                                                                                            
+PASS | P14 Duplicate crop entry | Expected: -20032 | Actual: -20032                                                                                             
+PASS | P15 Missing plot | Expected: -20031 | Actual: -20031                                                                                                     
+===== UPDATE PLOT AREA TESTS =====                                                                                                                              
+PASS | P16 IN OUT previous area | Expected: 100 | Actual: 100                                                                                                   
+PASS | P17 Updated stored area | Expected: 250 | Actual: 250                                                                                                    
+PASS | P18 Zero area boundary | Expected: 0 | Actual: 0                                                                                                         
+PASS | P19 Negative area update | Expected: -20035 | Actual: -20035                                                                                             
+PASS | P20 Missing plot update | Expected: -20036 | Actual: -20036                                                                                              
+PASS | P21 Test data rollback | Expected: 0 | Actual: 0                                                                                                         
+==============================                                                                                                                                  
+PROCEDURE TEST SUMMARY                                                                                                                                          
+Passed: 21                                                                                                                                                      
+Failed: 0                                                                                                                                                       
+Total:  21                                                                                                                                                      
+==============================                                                                                                                                  
+
+PL/SQL procedure successfully completed.
+
+
+CON_NAME                                                                                                                                                        
+------------------------------                                                                                                                                  
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                    
+SQL> 
+SQL> SPOOL OFF

@@ -1,0 +1,141 @@
+SQL> 
+SQL> SHOW USER
+USER is "ARIELLA_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> PROMPT ===== EXPLICIT CURSOR DEMONSTRATION =====
+===== EXPLICIT CURSOR DEMONSTRATION =====
+SQL> 
+SQL> EXEC pkg_farmtrack_reporting.pr_season_crop_report(1);
+CROP REPORT FOR SEASON 1                                                                                                                                                                                
+CROP NAME                          PRODUCTION RECORDS                                                                                                                                                   
+Maize                              6582                                                                                                                                                                 
+Bush bean                          4148                                                                                                                                                                 
+Cassava                            4049                                                                                                                                                                 
+Climbing bean                      3404                                                                                                                                                                 
+Sweet potato                       3273                                                                                                                                                                 
+Banana for beer                    3074                                                                                                                                                                 
+Cooking banana                     3059                                                                                                                                                                 
+Dessert banana                     2812                                                                                                                                                                 
+Taro                               1440                                                                                                                                                                 
+Irish potato                       988                                                                                                                                                                  
+Soybean                            971                                                                                                                                                                  
+Coffee                             758                                                                                                                                                                  
+Sorghum                            396                                                                                                                                                                  
+Pea                                340                                                                                                                                                                  
+Groundnut                          264                                                                                                                                                                  
+Eggplant                           247                                                                                                                                                                  
+Paddy rice                         171                                                                                                                                                                  
+Sun flower                         145                                                                                                                                                                  
+Napia grass for fodder             126                                                                                                                                                                  
+Wheat                              118                                                                                                                                                                  
+Tomato                             118                                                                                                                                                                  
+Sugar cane                         115                                                                                                                                                                  
+Cabbage                            106                                                                                                                                                                  
+Millet                             62                                                                                                                                                                   
+Carrot                             50                                                                                                                                                                   
+Amaranth                           47                                                                                                                                                                   
+Onion                              37                                                                                                                                                                   
+Pumpkin                            30                                                                                                                                                                   
+Pineapple                          29                                                                                                                                                                   
+Tree tomato                        27                                                                                                                                                                   
+Sweet pepper                       25                                                                                                                                                                   
+Pyrethrum                          24                                                                                                                                                                   
+Napia grass                        20                                                                                                                                                                   
+Yams                               19                                                                                                                                                                   
+French beans                       17                                                                                                                                                                   
+Chia seeds                         17                                                                                                                                                                   
+Avocado                            16                                                                                                                                                                   
+Passion fruits                     16                                                                                                                                                                   
+Pepper                             15                                                                                                                                                                   
+Garlic                             12                                                                                                                                                                   
+Macadamia                          12                                                                                                                                                                   
+Mango                              9                                                                                                                                                                    
+Tobacco                            8                                                                                                                                                                    
+Beet root                          7                                                                                                                                                                    
+Orange                             7                                                                                                                                                                    
+Mandoline                          5                                                                                                                                                                    
+Tripsacum                          5                                                                                                                                                                    
+Cucumber                           4                                                                                                                                                                    
+Other fodder crop (specify).       4                                                                                                                                                                    
+Other seasonal vegetables(specify) 3                                                                                                                                                                    
+Mulberry                           3                                                                                                                                                                    
+Lemon                              3                                                                                                                                                                    
+Black eggplant                     2                                                                                                                                                                    
+Spinach                            2                                                                                                                                                                    
+Small red bean                     2                                                                                                                                                                    
+Other seasonal crops(specify).     2                                                                                                                                                                    
+Papaya                             2                                                                                                                                                                    
+Maize for fodder                   2                                                                                                                                                                    
+Other pulse(specify)               1                                                                                                                                                                    
+Celery                             1                                                                                                                                                                    
+Geranium                           1                                                                                                                                                                    
+Artemesia                          1                                                                                                                                                                    
+Other perennial crop (Specify).    1                                                                                                                                                                    
+Distinct crop types: 63                                                                                                                                                                                 
+Total production records: 37254                                                                                                                                                                         
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> PROMPT ===== BULK COLLECT DEMONSTRATION =====
+===== BULK COLLECT DEMONSTRATION =====
+SQL> 
+SQL> VARIABLE v_total NUMBER
+SQL> 
+SQL> EXEC pkg_farmtrack_reporting.pr_bulk_crop_report(1, :v_total);
+BULK CROP REPORT FOR SEASON 1                                                                                                                                                                           
+Maximum batch size: 500                                                                                                                                                                                 
+Batches processed: 75                                                                                                                                                                                   
+Total records processed: 37254                                                                                                                                                                          
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> PRINT v_total
+
+   V_TOTAL                                                                                                                                                                                              
+----------                                                                                                                                                                                              
+     37254                                                                                                                                                                                              
+
+SQL> 
+SQL> PROMPT ===== INDEPENDENT SQL VERIFICATION =====
+===== INDEPENDENT SQL VERIFICATION =====
+SQL> 
+SQL> SELECT COUNT(1) AS expected_total
+  2  FROM crop_production
+  3  WHERE Season = 1;
+
+EXPECTED_TOTAL                                                                                                                                                                                          
+--------------                                                                                                                                                                                          
+         37254                                                                                                                                                                                          
+
+SQL> 
+SQL> PROMPT ===== BULK PROCESSING VERIFICATION =====
+===== BULK PROCESSING VERIFICATION =====
+SQL> 
+SQL> SELECT :v_total AS actual_total,
+  2         COUNT(1) AS expected_total,
+  3         CASE
+  4             WHEN :v_total = COUNT(1) THEN 'PASS'
+  5             ELSE 'FAIL'
+  6         END AS test_status
+  7  FROM crop_production
+  8  WHERE Season = 1;
+
+ACTUAL_TOTAL EXPECTED_TOTAL TEST                                                                                                                                                                        
+------------ -------------- ----                                                                                                                                                                        
+       37254          37254 PASS                                                                                                                                                                        
+
+SQL> 
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                                                                                
+------------------------------                                                                                                                                                                          
+B_29031_ARIELLA_FARMTRACK_DB                                                                                                                                                                            
+SQL> 
+SQL> SPOOL OFF
