@@ -87,6 +87,7 @@ The original raw dataset is not uploaded to this repository because of its file 
 | Phase IV | Tables, Data Loading and Validation | Implemented and tested |
 | Phase V | PL/SQL Development | Completed and tested |
 | Phase VI | Database Security, Auditing and Performance | Completed and tested |
+| Phase VII | Documentation, Innovation and Final Presentation | Implemented; final submission pending |
 
 ---
 
@@ -1758,6 +1759,8 @@ the application remains to be verified.
 ## 9. Data Pipeline
 
 ![FarmTrack Data Pipeline](docs/pipeline/data_pipeline.png)
+
+The pipeline summarizes the eight stages of FarmTrack, from survey data collection to final reporting. The revised draw.io diagram is an AI-assisted editable draft. The Streamlit application connects through the restricted `FT_APEX_APP` account, and the six harvest records are demonstration data rather than original survey observations.
 
 The pipeline follows eight stages:
 
